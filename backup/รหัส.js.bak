@@ -1,0 +1,110 @@
+/**
+ * Code.gs - PULA Portal Backend
+ */
+
+const SPREADSHEET_ID = SpreadsheetApp.getActiveSpreadsheet().getId();
+const SHEET_NAME = "Sheet1";
+
+function doGet(e) {
+  return HtmlService.createTemplateFromFile('index')
+    .evaluate()
+    .setTitle('PULA Portal')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function getSheet() {
+  return SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_NAME);
+}
+
+// อ่านข้อมูล (รวมหมวดหมู่และจำนวนคลิก)
+function getData() {
+  const sheet = getSheet();
+  const lastRow = sheet.getLastRow();
+  
+  if (lastRow < 2) return [];
+  
+  // อ่านถึง Column H (8 คอลัมน์)
+  const data = sheet.getRange(2, 1, lastRow - 1, 8).getValues();
+  
+  return data.map(row => ({
+    id: row[0],
+    title: row[1],
+    url: row[2],
+    icon: row[3],
+    color: row[4],
+    status: row[5],
+    category: row[6], // กลุ่มงาน
+    clicks: row[7] || 0 // จำนวนคลิก
+  }));
+}
+
+// เพิ่มข้อมูลใหม่
+function addData(formObject) {
+  const sheet = getSheet();
+  const id = new Date().getTime().toString();
+  
+  sheet.appendRow([
+    id,
+    formObject.title,
+    formObject.url,
+    formObject.icon,
+    formObject.color,
+    formObject.status,
+    formObject.category,
+    0 // เริ่มต้น 0 คลิก
+  ]);
+  
+  return { success: true, message: "บันทึกข้อมูลเรียบร้อยแล้ว" };
+}
+
+// แก้ไขข้อมูล
+function updateData(formObject) {
+  const sheet = getSheet();
+  const data = sheet.getDataRange().getValues();
+  
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] == formObject.id) {
+      // อัปเดตข้อมูล (ยกเว้น Clicks ให้คงเดิม)
+      const currentClicks = data[i][7]; 
+      sheet.getRange(i + 1, 2, 1, 7).setValues([[
+        formObject.title,
+        formObject.url,
+        formObject.icon,
+        formObject.color,
+        formObject.status,
+        formObject.category,
+        currentClicks 
+      ]]);
+      return { success: true, message: "อัปเดตข้อมูลเรียบร้อยแล้ว" };
+    }
+  }
+  return { success: false, message: "ไม่พบข้อมูล" };
+}
+
+function deleteData(id) {
+  const sheet = getSheet();
+  const data = sheet.getDataRange().getValues();
+  
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] == id) {
+      sheet.deleteRow(i + 1);
+      return { success: true, message: "ลบข้อมูลเรียบร้อยแล้ว" };
+    }
+  }
+  return { success: false, message: "ไม่พบข้อมูล" };
+}
+
+// ฟังก์ชันนับจำนวนคลิก
+function trackClick(id) {
+  const sheet = getSheet();
+  const data = sheet.getDataRange().getValues();
+  
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] == id) {
+      const currentClicks = parseInt(data[i][7] || 0);
+      sheet.getRange(i + 1, 8).setValue(currentClicks + 1);
+      return { success: true };
+    }
+  }
+}

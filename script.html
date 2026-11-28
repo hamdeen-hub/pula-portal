@@ -1,0 +1,1545 @@
+<script>
+  (() => {
+    'use strict';
+
+    // --- State ---
+    const STATE = {
+      apps: [],
+      categories: [],
+      settings: { announcementEnabled: false, announcementText: '', announcementType: 'info' },
+      favorites: [],
+      activeCategory: 'ALL', // ALL | FAVORITES | POPULAR | <category name>
+      searchQuery: '',
+      adminSearchQuery: '',
+      adminAppsPage: 1,
+      adminAppsPerPage: 10,
+      allLogs: [],
+      logDateFilter: '',
+      isAdmin: false,
+      adminToken: '',
+      adminUser: '',
+      isDefaultPassword: false,
+      activeAdminTab: 'apps',
+      sidebarCollapsed: false,
+      sidebarHidden: false
+    };
+
+    const STORAGE_KEYS = {
+      FAVORITES: 'pula_portal_favorites_v1',
+      FONT_SIZE: 'pula_font_size_v1',
+      SIDEBAR_COLLAPSED: 'pula_sidebar_collapsed_v1',
+      ADMIN_TOKEN: 'pula_admin_token_v2',
+      ADMIN_USER: 'pula_admin_user_v2',
+      DISMISSED_ANNOUNCEMENT: 'pula_dismissed_announcement_v1'
+    };
+
+    // --- Security & Formatting Helpers ---
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeUrl(url) {
+      const cleaned = String(url || '').trim();
+      return /^https?:\/\//i.test(cleaned) ? cleaned : '#';
+    }
+
+    function isImageIcon(iconStr) {
+      const val = String(iconStr || '').trim();
+      return /^https?:\/\//i.test(val) || /^data:image\//i.test(val);
+    }
+
+    function getFaviconUrl(siteUrl) {
+      try {
+        const parsed = new URL(siteUrl);
+        return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(parsed.hostname) + '&sz=128';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function getSafeIconClass(iconStr) {
+      const cleaned = String(iconStr || '').trim();
+      return /^[a-zA-Z0-9\s\-_]+$/.test(cleaned) ? cleaned : 'fa-solid fa-link';
+    }
+
+    function getIconHtml(iconStr, siteUrl, customClass = '') {
+      const cleaned = String(iconStr || '').trim();
+      const safeCustom = escapeHtml(customClass);
+
+      if (isImageIcon(cleaned)) {
+        return `<img src="${escapeHtml(cleaned)}" alt="" loading="lazy" class="w-full h-full object-contain ${safeCustom}" onerror="this.onerror=null; this.replaceWith(Object.assign(document.createElement('i'), { className: 'fa-solid fa-globe text-sky-500 text-2xl' }));">`;
+      }
+      if (cleaned) {
+        return `<i class="${escapeHtml(getSafeIconClass(cleaned))} ${safeCustom}"></i>`;
+      }
+      const autoFav = getFaviconUrl(siteUrl);
+      if (autoFav) {
+        return `<img src="${escapeHtml(autoFav)}" alt="" loading="lazy" class="w-full h-full object-contain p-1 ${safeCustom}" onerror="this.onerror=null; this.replaceWith(Object.assign(document.createElement('i'), { className: 'fa-solid fa-link text-sky-500 text-2xl' }));">`;
+      }
+      return `<i class="fa-solid fa-link ${safeCustom}"></i>`;
+    }
+
+    // --- Toast Notification ---
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const themes = {
+        success: { bg: 'bg-emerald-600', icon: 'fa-circle-check' },
+        info: { bg: 'bg-sky-600', icon: 'fa-circle-info' },
+        warning: { bg: 'bg-amber-500', icon: 'fa-triangle-exclamation' },
+        error: { bg: 'bg-rose-600', icon: 'fa-circle-exclamation' }
+      };
+      const t = themes[type] || themes.info;
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto glass-panel-strong rounded-2xl px-4 py-3 flex items-center gap-3 shadow-lg fade-in border border-white';
+      el.innerHTML = `
+        <span class="w-8 h-8 rounded-xl ${t.bg} text-white flex items-center justify-center shrink-0">
+          <i class="fa-solid ${t.icon}"></i>
+        </span>
+        <span class="text-sm sm:text-base font-medium text-slate-800 flex-1">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    function setTopProgress(active) {
+      const bar = document.getElementById('topProgressBar');
+      bar.classList.toggle('hidden', !active);
+      bar.classList.toggle('indeterminate', active);
+    }
+
+    function showLoading(isLoading, message = 'กำลังประมวลผล...') {
+      const loader = document.getElementById('loadingOverlay');
+      const textEl = document.getElementById('loadingText');
+      if (textEl) textEl.textContent = message;
+      loader.classList.toggle('hidden', !isLoading);
+      setTopProgress(isLoading);
+    }
+
+    function handleServerFailure(err) {
+      showLoading(false);
+      document.getElementById('skeletonLoader').classList.add('hidden');
+      const msg = (err && err.message) ? err.message : 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง';
+      if (String(msg).includes('UNAUTHORIZED')) {
+        forceAdminLogout('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+        return;
+      }
+      Swal.fire('เกิดข้อผิดพลาด', msg, 'error');
+    }
+
+    function handleAdminResponseError(res) {
+      const msg = (res && res.message) ? res.message : 'ดำเนินการไม่สำเร็จ';
+      if (String(msg).includes('UNAUTHORIZED')) {
+        forceAdminLogout('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+        return;
+      }
+      Swal.fire('ไม่สำเร็จ', msg, 'error');
+    }
+
+    function debounce(fn, waitMs) {
+      let timer;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), waitMs);
+      };
+    }
+
+    // --- Lightbox ---
+    function openLightbox(src, title, caption = '') {
+      if (!src) return;
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxTitle').textContent = title || 'ภาพตัวอย่าง';
+      document.getElementById('lightboxCaption').textContent = caption;
+      document.getElementById('lightboxModal').showModal();
+    }
+
+    // --- Font Size Preference (เหมาะกับผู้ใช้ 20-60 ปี) ---
+    function applyFontSize(size) {
+      const isLarge = size === 'large';
+      document.documentElement.classList.toggle('font-large', isLarge);
+      const btn = document.getElementById('btnToggleFontSize');
+      if (btn) btn.textContent = isLarge ? 'ก-' : 'ก+';
+      try {
+        localStorage.setItem(STORAGE_KEYS.FONT_SIZE, isLarge ? 'large' : 'normal');
+      } catch (e) {}
+    }
+
+    function initFontSize() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.FONT_SIZE);
+        if (saved === 'large') applyFontSize('large');
+      } catch (e) {}
+    }
+
+    // --- Favorites ---
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.FAVORITES);
+        const parsed = raw ? JSON.parse(raw) : [];
+        STATE.favorites = Array.isArray(parsed) ? parsed.map(String) : [];
+      } catch (e) {
+        STATE.favorites = [];
+      }
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(STATE.favorites));
+      } catch (e) {}
+    }
+
+    function toggleFavorite(id) {
+      const strId = String(id);
+      const idx = STATE.favorites.indexOf(strId);
+      if (idx === -1) {
+        STATE.favorites.push(strId);
+        showToast('เพิ่มในรายการโปรดแล้ว', 'success');
+      } else {
+        STATE.favorites.splice(idx, 1);
+        showToast('นำออกจากรายการโปรดแล้ว', 'info');
+      }
+      saveFavorites();
+      renderPortal();
+    }
+
+    // --- Native Dialog Light-Dismiss Fallback ---
+    function setupDialogFallbacks() {
+      if ('closedBy' in HTMLDialogElement.prototype) return;
+      const isOutside = (e, dialog) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      document.querySelectorAll('dialog[closedby="any"]').forEach((dialog) => {
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e, dialog); });
+        dialog.addEventListener('pointerup', (e) => {
+          if (pressedOutside && isOutside(e, dialog)) dialog.close();
+          pressedOutside = false;
+        });
+      });
+    }
+
+    // --- Native Mobile Navigation Drawer (Scroll-Snap + IntersectionObserver) ---
+    let closeMobileDrawerFn = () => {};
+
+    function setupMobileDrawer() {
+      const drawer = document.getElementById('mobileDrawer');
+      const openBtn = document.getElementById('btnOpenDrawer');
+      const closeBtn = document.getElementById('btnCloseDrawer');
+      const scroller = drawer.querySelector('.Drawer-scroller');
+      const sheet = drawer.querySelector('.Drawer-sheet');
+
+      if (!CSS.supports('animation-timeline: scroll()')) {
+        scroller.addEventListener('scroll', () => {
+          const ratio = sheet.offsetWidth ? Math.max(0, Math.min(1, 1 - scroller.scrollLeft / sheet.offsetWidth)) : 0;
+          drawer.style.setProperty('--drawer-backdrop', String(ratio));
+        });
+      }
+
+      async function openDrawer() {
+        drawer.showModal();
+        if (!CSS.supports('scroll-initial-target', 'nearest')) {
+          scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' });
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
+        scroller.scrollTo({ left: 0, behavior: 'auto' });
+      }
+
+      function closeDrawer() {
+        if (!drawer.open) return;
+        scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
+      }
+      closeMobileDrawerFn = closeDrawer;
+
+      const visibleThreshold = Math.max(0.01, 1 / Math.max(window.innerWidth, 320));
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[entries.length - 1];
+          if (!drawer.open) return;
+          if (entry.intersectionRatio < visibleThreshold) {
+            drawer.close();
+            openBtn.setAttribute('aria-expanded', 'false');
+          } else if (entry.intersectionRatio >= 0.99) {
+            openBtn.setAttribute('aria-expanded', 'true');
+          }
+        },
+        { root: drawer, threshold: [visibleThreshold, 0.99] }
+      );
+      observer.observe(sheet);
+
+      openBtn.addEventListener('click', openDrawer);
+      closeBtn.addEventListener('click', closeDrawer);
+      drawer.addEventListener('click', (e) => {
+        if (!sheet.contains(e.target)) closeDrawer();
+      });
+      drawer.addEventListener('cancel', (e) => {
+        if (e.cancelable) {
+          e.preventDefault();
+          closeDrawer();
+        }
+      });
+    }
+
+    // --- Desktop Sidebar Collapse / Hide ---
+    function setupDesktopSidebar() {
+      const sidebar = document.getElementById('desktopSidebar');
+      const collapseBtn = document.getElementById('btnCollapseSidebar');
+      const collapseIcon = document.getElementById('collapseSidebarIcon');
+      const hideBtn = document.getElementById('btnToggleSidebarHide');
+
+      try {
+        if (localStorage.getItem(STORAGE_KEYS.SIDEBAR_COLLAPSED) === 'true') {
+          STATE.sidebarCollapsed = true;
+          sidebar.classList.add('sidebar-collapsed');
+          collapseIcon.className = 'fa-solid fa-angles-right';
+        }
+      } catch (e) {}
+
+      collapseBtn.addEventListener('click', () => {
+        STATE.sidebarCollapsed = !STATE.sidebarCollapsed;
+        sidebar.classList.toggle('sidebar-collapsed', STATE.sidebarCollapsed);
+        collapseIcon.className = STATE.sidebarCollapsed ? 'fa-solid fa-angles-right' : 'fa-solid fa-angles-left';
+        try { localStorage.setItem(STORAGE_KEYS.SIDEBAR_COLLAPSED, String(STATE.sidebarCollapsed)); } catch (e) {}
+      });
+
+      hideBtn.addEventListener('click', () => {
+        STATE.sidebarHidden = !STATE.sidebarHidden;
+        sidebar.classList.toggle('sidebar-hidden', STATE.sidebarHidden);
+      });
+    }
+
+    // --- Data Hydration & Refresh ---
+    function applyBootstrapData(payload) {
+      if (!payload) return;
+      STATE.apps = Array.isArray(payload.apps) ? payload.apps : [];
+      STATE.categories = Array.isArray(payload.categories) ? payload.categories : [];
+      STATE.settings = payload.settings || { announcementEnabled: false, announcementText: '', announcementType: 'info' };
+
+      renderAnnouncement();
+      renderSidebarMenus();
+      renderPortal();
+      if (STATE.isAdmin) renderAdminAll();
+    }
+
+    function refreshFromServer(forceRefresh = false, useSkeleton = false) {
+      if (useSkeleton && !STATE.isAdmin) {
+        document.getElementById('skeletonLoader').classList.remove('hidden');
+        setTopProgress(true);
+      } else {
+        setTopProgress(true);
+      }
+
+      google.script.run
+        .withSuccessHandler((payload) => {
+          setTopProgress(false);
+          document.getElementById('skeletonLoader').classList.add('hidden');
+          applyBootstrapData(payload);
+          if (forceRefresh && useSkeleton) showToast('อัปเดตข้อมูลล่าสุดแล้ว', 'success');
+        })
+        .withFailureHandler(handleServerFailure)
+        .getBootstrapData(Boolean(forceRefresh));
+    }
+
+    // --- Announcement Alert ---
+    function renderAnnouncement() {
+      const banner = document.getElementById('announcementBanner');
+      const textEl = document.getElementById('announcementText');
+      const iconEl = document.getElementById('announcementIcon');
+      const { announcementEnabled, announcementText, announcementType } = STATE.settings;
+
+      let dismissedText = '';
+      try { dismissedText = sessionStorage.getItem(STORAGE_KEYS.DISMISSED_ANNOUNCEMENT) || ''; } catch (e) {}
+
+      if (!announcementEnabled || !announcementText || dismissedText === announcementText) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const styles = {
+        info: { cls: 'bg-sky-100/85 border-sky-200 text-sky-950', icon: 'fa-solid fa-circle-info text-sky-600' },
+        success: { cls: 'bg-emerald-100/85 border-emerald-200 text-emerald-950', icon: 'fa-solid fa-circle-check text-emerald-600' },
+        warning: { cls: 'bg-amber-100/90 border-amber-200 text-amber-950', icon: 'fa-solid fa-triangle-exclamation text-amber-600' },
+        danger: { cls: 'bg-rose-100/90 border-rose-200 text-rose-950', icon: 'fa-solid fa-bullhorn text-rose-600' }
+      };
+      const theme = styles[announcementType] || styles.info;
+
+      banner.className = 'relative z-30 border-b backdrop-blur-md ' + theme.cls;
+      iconEl.className = theme.icon + ' shrink-0 text-lg';
+      textEl.textContent = announcementText;
+      banner.classList.remove('hidden');
+    }
+
+    // --- Sidebar & Mobile Drawer Menu ---
+    function renderSidebarMenus() {
+      const activeApps = STATE.apps.filter((a) => a.status === 'Active');
+      const counts = {};
+      activeApps.forEach((a) => {
+        counts[a.category] = (counts[a.category] || 0) + 1;
+      });
+
+      const buildItem = (filterVal, icon, label, count) => {
+        const isSelected = !STATE.isAdmin && STATE.activeCategory === filterVal;
+        const activeCls = isSelected
+          ? 'bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-sm'
+          : 'text-slate-700 hover:bg-white/80 hover:text-sky-700';
+        const badgeCls = isSelected ? 'bg-white/25 text-white' : 'bg-sky-50 text-sky-700';
+        return `
+          <button
+            type="button"
+            data-nav-filter="${escapeHtml(filterVal)}"
+            title="${escapeHtml(label)}"
+            class="sidebar-item w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm sm:text-base transition ${activeCls}"
+          >
+            <span class="flex items-center gap-3 min-w-0">
+              <i class="${escapeHtml(getSafeIconClass(icon))} w-5 text-center shrink-0"></i>
+              <span class="sidebar-label truncate">${escapeHtml(label)}</span>
+            </span>
+            ${count != null ? `<span class="sidebar-badge text-xs font-bold px-2 py-0.5 rounded-full ${badgeCls}">${count}</span>` : ''}
+          </button>
+        `;
+      };
+
+      let html = buildItem('ALL', 'fa-solid fa-house', 'หน้าแรก (ทั้งหมด)', activeApps.length);
+      html += buildItem('FAVORITES', 'fa-solid fa-star', 'รายการโปรด', STATE.favorites.length);
+      html += buildItem('POPULAR', 'fa-solid fa-fire', 'ระบบยอดนิยม', Math.min(activeApps.length, 6));
+      html += '<div class="sidebar-section-title pt-3 pb-1 px-3 text-xs font-bold text-slate-400 uppercase tracking-wider">กลุ่มงาน</div>';
+
+      STATE.categories.forEach((cat) => {
+        html += buildItem(cat.name, cat.icon, cat.name, counts[cat.name] || 0);
+      });
+
+      document.getElementById('desktopSidebarMenu').innerHTML = html;
+      document.getElementById('mobileDrawerMenu').innerHTML = html;
+    }
+
+    // --- Breadcrumbs ---
+    function renderBreadcrumbs() {
+      const list = document.getElementById('breadcrumbsList');
+      const items = ['<li><button type="button" data-nav-filter="ALL" class="hover:text-sky-700 flex items-center gap-1.5 font-medium"><i class="fa-solid fa-house text-sky-600"></i> หน้าแรก</button></li>'];
+
+      if (STATE.isAdmin) {
+        const tabLabels = {
+          apps: 'จัดการระบบงาน',
+          categories: 'จัดการกลุ่มงาน',
+          settings: 'ประกาศและความปลอดภัย',
+          logs: 'ประวัติการใช้งาน'
+        };
+        items.push('<li class="text-slate-400"><i class="fa-solid fa-chevron-right text-xs"></i></li>');
+        items.push('<li class="font-medium text-slate-600">ผู้ดูแลระบบ</li>');
+        items.push('<li class="text-slate-400"><i class="fa-solid fa-chevron-right text-xs"></i></li>');
+        items.push(`<li class="font-bold text-sky-700">${escapeHtml(tabLabels[STATE.activeAdminTab] || 'จัดการระบบ')}</li>`);
+      } else if (STATE.activeCategory !== 'ALL') {
+        const labelMap = { FAVORITES: 'รายการโปรดของฉัน', POPULAR: 'ระบบยอดนิยม' };
+        const currentLabel = labelMap[STATE.activeCategory] || STATE.activeCategory;
+        items.push('<li class="text-slate-400"><i class="fa-solid fa-chevron-right text-xs"></i></li>');
+        items.push(`<li class="font-bold text-sky-700">${escapeHtml(currentLabel)}</li>`);
+      }
+
+      list.innerHTML = items.join('');
+    }
+
+    // --- Popularity Rating Stars (คำนวณจากยอดคลิก) ---
+    function getPopularityRatingHtml(clicks, maxClicks) {
+      const ratio = maxClicks > 0 ? clicks / maxClicks : 0;
+      const stars = clicks === 0 ? 3 : Math.min(5, Math.max(3, Math.round(3 + ratio * 2)));
+      let out = '<span class="inline-flex items-center gap-0.5 text-amber-400 text-xs" title="ระดับความนิยมจากยอดเข้าใช้งาน">';
+      for (let i = 1; i <= 5; i++) {
+        out += `<i class="${i <= stars ? 'fa-solid' : 'fa-regular'} fa-star"></i>`;
+      }
+      out += '</span>';
+      return out;
+    }
+
+    // --- Portal Rendering ---
+    function getFilteredActiveApps() {
+      const q = STATE.searchQuery.trim().toLowerCase();
+      return STATE.apps.filter((item) => {
+        if (item.status !== 'Active') return false;
+        if (!q) return true;
+        return (
+          String(item.title || '').toLowerCase().includes(q) ||
+          String(item.description || '').toLowerCase().includes(q) ||
+          String(item.category || '').toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderFeaturedCarousel(activeApps) {
+      const section = document.getElementById('featuredCarouselSection');
+      const track = document.getElementById('featuredCarouselTrack');
+
+      if (STATE.searchQuery.trim() || STATE.activeCategory !== 'ALL' || activeApps.length < 3) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      const topApps = [...activeApps].sort((a, b) => b.clicks - a.clicks).slice(0, 6);
+      const maxClicks = topApps[0] ? Math.max(topApps[0].clicks, 1) : 1;
+
+      track.innerHTML = topApps.map((item, idx) => {
+        const hasImg = isImageIcon(item.icon) || !String(item.icon || '').trim();
+        const bgColorClass = hasImg && item.color === 'bg-white' ? 'bg-white border border-slate-100' : item.color;
+        const iconContent = getIconHtml(item.icon, item.url, hasImg ? '' : 'text-white text-2xl');
+        const safeUrl = sanitizeUrl(item.url);
+
+        return `
+          <a
+            href="${escapeHtml(safeUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-action="track-click"
+            data-id="${escapeHtml(item.id)}"
+            class="carousel-slide glass-card rounded-3xl p-4 flex items-center gap-4 group"
+          >
+            <div class="w-14 h-14 rounded-2xl ${escapeHtml(bgColorClass)} flex items-center justify-center shadow-xs p-2 shrink-0 group-hover:scale-105 transition">
+              ${iconContent}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">#${idx + 1} ยอดนิยม</span>
+              </div>
+              <h3 class="font-bold text-slate-800 text-base truncate group-hover:text-sky-700 transition">${escapeHtml(item.title)}</h3>
+              <div class="flex items-center justify-between mt-1">
+                ${getPopularityRatingHtml(item.clicks, maxClicks)}
+                <span class="text-xs text-slate-500 font-medium">${(item.clicks || 0).toLocaleString()} คลิก</span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join('');
+
+      section.classList.remove('hidden');
+    }
+
+    function renderCategoryTabs(activeApps) {
+      const container = document.getElementById('categoryTabs');
+      const counts = {};
+      activeApps.forEach((a) => {
+        counts[a.category] = (counts[a.category] || 0) + 1;
+      });
+
+      const pillClass = (isActive) =>
+        isActive
+          ? 'bg-gradient-to-r from-blue-600 to-emerald-500 text-white shadow-sm'
+          : 'glass-panel text-slate-700 hover:bg-white hover:text-sky-700';
+
+      let html = `
+        <button type="button" data-nav-filter="ALL" class="shrink-0 px-4 py-2 rounded-full text-sm sm:text-base font-semibold transition flex items-center gap-2 ${pillClass(STATE.activeCategory === 'ALL')}">
+          <span>ทั้งหมด</span>
+          <span class="text-xs opacity-80">(${activeApps.length})</span>
+        </button>
+      `;
+
+      STATE.categories.forEach((cat) => {
+        const count = counts[cat.name] || 0;
+        if (count === 0) return;
+        const isActive = STATE.activeCategory === cat.name;
+        html += `
+          <button type="button" data-nav-filter="${escapeHtml(cat.name)}" class="shrink-0 px-4 py-2 rounded-full text-sm sm:text-base font-medium transition flex items-center gap-2 ${pillClass(isActive)}">
+            <i class="${escapeHtml(getSafeIconClass(cat.icon))} text-sm"></i>
+            <span>${escapeHtml(cat.name)}</span>
+            <span class="text-xs opacity-80">(${count})</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function buildAppCardHtml(item, isPopular, maxClicks) {
+      const sizeClass = isPopular ? 'col-span-2-md row-span-2-md' : '';
+      const textClass = isPopular ? 'text-lg sm:text-xl' : 'text-base sm:text-lg';
+      const iconSize = isPopular ? 'w-20 h-20' : 'w-14 h-14';
+      const hasImg = isImageIcon(item.icon) || !String(item.icon || '').trim();
+      const bgColorClass = hasImg && item.color === 'bg-white' ? 'bg-white border border-slate-100' : item.color;
+      const iconClass = hasImg ? '' : 'text-white ' + (isPopular ? 'text-4xl' : 'text-2xl');
+      const iconContent = getIconHtml(item.icon, item.url, iconClass);
+      const safeUrl = sanitizeUrl(item.url);
+      const isFav = STATE.favorites.includes(String(item.id));
+      const descHtml = item.description
+        ? `<p class="text-sm text-slate-500 mt-1 line-clamp-2">${escapeHtml(item.description)}</p>`
+        : '';
+
+      return `
+        <article class="${sizeClass} glass-card group relative rounded-3xl flex flex-col min-h-[192px] overflow-hidden">
+          <!-- Top Action Row: Badge + Copy & Favorite Icon Buttons -->
+          <div class="flex items-center justify-between px-4 pt-3.5 pb-1 z-10">
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${isPopular ? 'bg-gradient-to-r from-blue-600 to-emerald-500 text-white' : 'bg-sky-100/80 text-sky-800'}">
+              ${isPopular ? '<i class="fa-solid fa-fire mr-1"></i>ยอดนิยม' : escapeHtml(item.category)}
+            </span>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                data-action="copy-url"
+                data-url="${escapeHtml(safeUrl)}"
+                data-tooltip="คัดลอกลิงก์"
+                aria-label="คัดลอกลิงก์ ${escapeHtml(item.title)}"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition"
+              >
+                <i class="fa-regular fa-copy text-sm"></i>
+              </button>
+              <button
+                type="button"
+                data-action="toggle-fav"
+                data-id="${escapeHtml(item.id)}"
+                data-tooltip="${isFav ? 'นำออกจากรายการโปรด' : 'ปักหมุดรายการโปรด'}"
+                aria-label="${isFav ? 'นำออกจากรายการโปรด' : 'เพิ่มในรายการโปรด'}"
+                class="w-8 h-8 rounded-full flex items-center justify-center transition ${isFav ? 'text-amber-400 bg-amber-50' : 'text-slate-400 hover:text-amber-400 hover:bg-amber-50/70'}"
+              >
+                <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-star text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Clickable Card Body -->
+          <a
+            href="${escapeHtml(safeUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-action="track-click"
+            data-id="${escapeHtml(item.id)}"
+            class="flex-1 px-5 pb-5 pt-2 flex flex-col items-center justify-center text-center gap-3"
+          >
+            <div class="${iconSize} rounded-2xl ${escapeHtml(bgColorClass)} flex items-center justify-center shadow-sm p-2.5 transition-transform duration-200 group-hover:scale-105">
+              ${iconContent}
+            </div>
+            <div class="w-full">
+              <h3 class="font-bold text-slate-800 ${textClass} leading-snug group-hover:text-sky-700 transition-colors line-clamp-2">${escapeHtml(item.title)}</h3>
+              ${descHtml}
+            </div>
+            <div class="mt-auto pt-1 flex items-center gap-2 text-xs text-slate-500">
+              ${getPopularityRatingHtml(item.clicks, maxClicks)}
+              <span>• ${(item.clicks || 0).toLocaleString()} คลิก</span>
+            </div>
+          </a>
+        </article>
+      `;
+    }
+
+    function renderFavorites(activeApps, maxClicks) {
+      const section = document.getElementById('favoritesSection');
+      const grid = document.getElementById('favoritesGrid');
+      const countEl = document.getElementById('favoritesCount');
+
+      if (STATE.searchQuery.trim() || (STATE.activeCategory !== 'ALL' && STATE.activeCategory !== 'FAVORITES')) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      const favApps = activeApps.filter((a) => STATE.favorites.includes(String(a.id)));
+      if (favApps.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      countEl.textContent = String(favApps.length);
+      grid.innerHTML = favApps.map((item) => buildAppCardHtml(item, false, maxClicks)).join('');
+      section.classList.remove('hidden');
+    }
+
+    function renderPortal() {
+      const container = document.getElementById('appContainer');
+      const activeApps = getFilteredActiveApps();
+      const maxClicks = activeApps.reduce((m, a) => Math.max(m, a.clicks || 0), 1);
+
+      document.getElementById('totalActiveBadge').innerHTML = `<i class="fa-solid fa-layer-group mr-1 text-sky-600"></i> ${activeApps.length} ระบบงาน`;
+      renderBreadcrumbs();
+      renderSidebarMenus();
+      renderFeaturedCarousel(activeApps);
+      renderCategoryTabs(activeApps);
+      renderFavorites(activeApps, maxClicks);
+
+      // Empty State
+      if (activeApps.length === 0) {
+        container.innerHTML = `
+          <div class="glass-panel rounded-3xl text-center py-16 px-6 space-y-3">
+            <div class="w-16 h-16 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mx-auto text-2xl">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">ไม่พบระบบงานที่ค้นหา</h3>
+            <p class="text-sm sm:text-base text-slate-500">ลองใช้คำค้นหาอื่น หรือกดล้างตัวกรองเพื่อดูระบบงานทั้งหมด</p>
+            <button type="button" data-nav-filter="ALL" class="mt-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-semibold text-sm shadow-sm">
+              แสดงระบบงานทั้งหมด
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Special View: FAVORITES
+      if (STATE.activeCategory === 'FAVORITES') {
+        const favCount = activeApps.filter((a) => STATE.favorites.includes(String(a.id))).length;
+        container.innerHTML = favCount === 0
+          ? `<div class="glass-panel rounded-3xl text-center py-14 px-6 space-y-2">
+               <i class="fa-regular fa-star text-4xl text-amber-400"></i>
+               <h3 class="text-lg font-bold text-slate-800">ยังไม่มีรายการโปรด</h3>
+               <p class="text-sm sm:text-base text-slate-500">กดปุ่มรูปดาวบนการ์ดระบบงานที่ใช้งานประจำ เพื่อปักหมุดไว้ที่นี่</p>
+             </div>`
+          : '';
+        return;
+      }
+
+      // Special View: POPULAR
+      if (STATE.activeCategory === 'POPULAR') {
+        const topList = [...activeApps].sort((a, b) => b.clicks - a.clicks).slice(0, 8);
+        container.innerHTML = `
+          <section class="fade-in space-y-4">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-rose-500 text-white flex items-center justify-center"><i class="fa-solid fa-fire"></i></span>
+              ระบบงานยอดนิยมสูงสุด
+            </h2>
+            <div class="bento-grid">
+              ${topList.map((item, idx) => buildAppCardHtml(item, idx === 0 && item.clicks > 0, maxClicks)).join('')}
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      const visibleCategories = STATE.activeCategory === 'ALL'
+        ? STATE.categories
+        : STATE.categories.filter((c) => c.name === STATE.activeCategory);
+
+      let html = '';
+      visibleCategories.forEach((cat) => {
+        const groupItems = activeApps
+          .filter((item) => item.category === cat.name)
+          .sort((a, b) => b.clicks - a.clicks);
+
+        if (groupItems.length === 0) return;
+
+        html += `
+          <section class="fade-in space-y-4">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-white/85 border border-white text-sky-600 flex items-center justify-center shadow-xs">
+                <i class="${escapeHtml(getSafeIconClass(cat.icon))}"></i>
+              </span>
+              <span>${escapeHtml(cat.name)}</span>
+              <span class="text-xs sm:text-sm glass-panel text-sky-800 px-3 py-0.5 rounded-full font-semibold">${groupItems.length} ระบบ</span>
+            </h2>
+            <div class="bento-grid">
+              ${groupItems.map((item, idx) => {
+                const isPopular =
+                  item.featured === 'large' ||
+                  (item.featured !== 'normal' && idx === 0 && item.clicks > 5 && groupItems.length > 1);
+                return buildAppCardHtml(item, isPopular, maxClicks);
+              }).join('')}
+            </div>
+          </section>
+        `;
+      });
+
+      container.innerHTML = html || `<div class="glass-panel rounded-3xl text-center text-slate-500 py-12">ไม่พบระบบงานในหมวดหมู่นี้</div>`;
+    }
+
+    // --- Admin Rendering (with Pagination) ---
+    function renderAdminAll() {
+      renderBreadcrumbs();
+      renderAdminStats();
+      renderAdminTable();
+      renderCategoryTable();
+      populateSettingsForm();
+      populateCategoryDropdown();
+      document.getElementById('defaultPassWarning').classList.toggle('hidden', !STATE.isDefaultPassword);
+    }
+
+    function renderAdminStats() {
+      const total = STATE.apps.length;
+      const activeCount = STATE.apps.filter((a) => a.status === 'Active').length;
+      const inactiveCount = total - activeCount;
+      const totalClicks = STATE.apps.reduce((sum, a) => sum + (a.clicks || 0), 0);
+      const sorted = [...STATE.apps].sort((a, b) => b.clicks - a.clicks);
+
+      document.getElementById('statTotalApps').textContent = total.toLocaleString();
+      document.getElementById('statActiveInactive').textContent = `${activeCount} / ${inactiveCount}`;
+      document.getElementById('statTotalClicks').textContent = totalClicks.toLocaleString();
+      document.getElementById('statTopApp').textContent = sorted[0] ? `${sorted[0].title} (${sorted[0].clicks})` : '-';
+
+      const top5 = sorted.slice(0, 5);
+      const maxClicks = top5[0] ? Math.max(top5[0].clicks, 1) : 1;
+      const topList = document.getElementById('topAppsList');
+      topList.innerHTML = top5.length === 0
+        ? '<p class="text-sm text-slate-400">ยังไม่มีข้อมูล</p>'
+        : top5.map((app, i) => {
+            const pct = Math.round(((app.clicks || 0) / maxClicks) * 100);
+            return `
+              <div class="flex items-center gap-3 text-sm sm:text-base">
+                <span class="w-7 text-xs font-bold text-sky-700 bg-sky-100 rounded-lg py-1 text-center">#${i + 1}</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex justify-between text-sm mb-1">
+                    <span class="font-semibold text-slate-800 truncate">${escapeHtml(app.title)}</span>
+                    <span class="font-bold text-sky-700 shrink-0 ml-2">${(app.clicks || 0).toLocaleString()} คลิก</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-200/70 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('adminTableBody');
+      const pagEl = document.getElementById('adminAppsPagination');
+      const q = STATE.adminSearchQuery.trim().toLowerCase();
+
+      const filtered = STATE.apps.filter((item) => {
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q) ||
+          (item.description || '').toLowerCase().includes(q)
+        );
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / STATE.adminAppsPerPage));
+      if (STATE.adminAppsPage > totalPages) STATE.adminAppsPage = totalPages;
+      const startIdx = (STATE.adminAppsPage - 1) * STATE.adminAppsPerPage;
+      const pageItems = filtered.slice(startIdx, startIdx + STATE.adminAppsPerPage);
+
+      if (pageItems.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-10 text-center text-slate-400">ไม่พบข้อมูลระบบงาน</td></tr>';
+      } else {
+        tbody.innerHTML = pageItems.map((item) => {
+          const isActive = item.status === 'Active';
+          const iconDisplay = getIconHtml(item.icon, item.url, isImageIcon(item.icon) || !item.icon ? 'h-8 w-8' : 'text-lg text-slate-600');
+          return `
+            <tr class="hover:bg-sky-50/40 transition">
+              <td class="px-4 py-3 text-center">
+                <div class="flex justify-center items-center h-10 w-10 mx-auto rounded-xl bg-white border border-slate-200/70 p-1 overflow-hidden">${iconDisplay}</div>
+              </td>
+              <td class="px-4 py-3">
+                <div class="font-semibold text-slate-900">${escapeHtml(item.title)}</div>
+                ${item.description ? `<div class="text-xs sm:text-sm text-slate-500 line-clamp-1">${escapeHtml(item.description)}</div>` : ''}
+              </td>
+              <td class="px-4 py-3 text-slate-700">${escapeHtml(item.category || '-')}</td>
+              <td class="px-4 py-3 text-center font-bold text-sky-700">${(item.clicks || 0).toLocaleString()}</td>
+              <td class="px-4 py-3 text-center">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked="${isActive ? 'true' : 'false'}"
+                  aria-label="สลับสถานะ ${escapeHtml(item.title)}"
+                  data-action="toggle-status"
+                  data-id="${escapeHtml(item.id)}"
+                  data-status="${isActive ? 'Inactive' : 'Active'}"
+                  class="status-switch"
+                >
+                  <span class="status-switch-knob"></span>
+                </button>
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex justify-center gap-1">
+                  <button type="button" data-action="edit-app" data-id="${escapeHtml(item.id)}" title="แก้ไข" class="text-sky-600 hover:bg-sky-100 w-9 h-9 rounded-full flex items-center justify-center transition"><i class="fa-solid fa-pen text-sm"></i></button>
+                  <button type="button" data-action="reset-clicks" data-id="${escapeHtml(item.id)}" title="รีเซ็ตยอดคลิก" class="text-amber-600 hover:bg-amber-100 w-9 h-9 rounded-full flex items-center justify-center transition"><i class="fa-solid fa-rotate-left text-sm"></i></button>
+                  <button type="button" data-action="delete-app" data-id="${escapeHtml(item.id)}" title="ลบ" class="text-rose-600 hover:bg-rose-100 w-9 h-9 rounded-full flex items-center justify-center transition"><i class="fa-solid fa-trash-can text-sm"></i></button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Render Pagination Controls
+      const endNum = Math.min(startIdx + pageItems.length, filtered.length);
+      pagEl.innerHTML = `
+        <span class="text-slate-600">แสดง ${filtered.length ? startIdx + 1 : 0}–${endNum} จาก ${filtered.length} รายการ</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-page="${STATE.adminAppsPage - 1}" ${STATE.adminAppsPage <= 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 disabled:opacity-40 hover:bg-sky-50 font-medium">ก่อนหน้า</button>
+          <span class="px-3 py-1.5 font-semibold text-sky-800">หน้า ${STATE.adminAppsPage} / ${totalPages}</span>
+          <button type="button" data-page="${STATE.adminAppsPage + 1}" ${STATE.adminAppsPage >= totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 disabled:opacity-40 hover:bg-sky-50 font-medium">ถัดไป</button>
+        </div>
+      `;
+    }
+
+    function renderCategoryTable() {
+      const tbody = document.getElementById('categoryTableBody');
+      const counts = {};
+      STATE.apps.forEach((a) => { counts[a.category] = (counts[a.category] || 0) + 1; });
+
+      tbody.innerHTML = STATE.categories.map((cat) => `
+        <tr class="hover:bg-sky-50/40">
+          <td class="px-4 py-3 text-center font-bold text-slate-500">${escapeHtml(cat.order)}</td>
+          <td class="px-4 py-3 text-center text-sky-600"><i class="${escapeHtml(getSafeIconClass(cat.icon))}"></i></td>
+          <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(cat.name)}</td>
+          <td class="px-4 py-3 text-center text-slate-700">${counts[cat.name] || 0}</td>
+          <td class="px-4 py-3">
+            <div class="flex justify-center gap-1">
+              ${cat.id ? `
+                <button type="button" data-action="edit-category" data-id="${escapeHtml(cat.id)}" title="แก้ไข" class="text-sky-600 hover:bg-sky-100 w-9 h-9 rounded-full flex items-center justify-center"><i class="fa-solid fa-pen text-sm"></i></button>
+                <button type="button" data-action="delete-category" data-id="${escapeHtml(cat.id)}" title="ลบ" class="text-rose-600 hover:bg-rose-100 w-9 h-9 rounded-full flex items-center justify-center"><i class="fa-solid fa-trash-can text-sm"></i></button>
+              ` : '<span class="text-xs text-slate-400">อัตโนมัติ</span>'}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function populateCategoryDropdown() {
+      const select = document.getElementById('inputCategory');
+      select.innerHTML = STATE.categories
+        .map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`)
+        .join('');
+    }
+
+    function populateSettingsForm() {
+      document.getElementById('settingAnnouncementEnabled').checked = Boolean(STATE.settings.announcementEnabled);
+      document.getElementById('settingAnnouncementType').value = STATE.settings.announcementType || 'info';
+      document.getElementById('settingAnnouncementText').value = STATE.settings.announcementText || '';
+      document.getElementById('inputNewUsername').value = STATE.adminUser || 'admin';
+    }
+
+    function renderFilteredLogs() {
+      const tbody = document.getElementById('logsTableBody');
+      const dateFilter = STATE.logDateFilter;
+      const list = dateFilter
+        ? STATE.allLogs.filter((l) => String(l.timestamp || '').startsWith(dateFilter))
+        : STATE.allLogs;
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">ไม่พบประวัติการใช้งานในช่วงเวลาที่เลือก</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((log) => `
+        <tr class="hover:bg-sky-50/40">
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${escapeHtml(log.timestamp)}</td>
+          <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(log.actor)}</td>
+          <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-semibold">${escapeHtml(log.action)}</span></td>
+          <td class="px-4 py-3 font-medium text-slate-900">${escapeHtml(log.target)}</td>
+          <td class="px-4 py-3 text-slate-600">${escapeHtml(log.details)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function loadAdminLogs() {
+      const tbody = document.getElementById('logsTableBody');
+      tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">กำลังโหลดประวัติ...</td></tr>';
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (!res || !res.success) {
+            handleAdminResponseError(res);
+            return;
+          }
+          STATE.allLogs = res.logs || [];
+          renderFilteredLogs();
+        })
+        .withFailureHandler(handleServerFailure)
+        .getAdminLogs(STATE.adminToken);
+    }
+
+    function switchAdminTab(tabName) {
+      STATE.activeAdminTab = tabName;
+      ['apps', 'categories', 'settings', 'logs'].forEach((t) => {
+        const panelId = 'adminTab' + t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById(panelId).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        const active = btn.dataset.adminTab === tabName;
+        btn.classList.toggle('bg-gradient-to-r', active);
+        btn.classList.toggle('from-blue-600', active);
+        btn.classList.toggle('to-sky-500', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-xs', active);
+        btn.classList.toggle('text-slate-700', !active);
+        btn.classList.toggle('hover:bg-white/70', !active);
+      });
+      renderBreadcrumbs();
+      if (tabName === 'logs') loadAdminLogs();
+    }
+
+    // --- Modals ---
+    function openAppModal(mode, itemId = null) {
+      const dialog = document.getElementById('dataModal');
+      const title = document.getElementById('modalTitle');
+      const form = document.getElementById('appForm');
+      populateCategoryDropdown();
+
+      if (mode === 'add') {
+        title.textContent = 'เพิ่มรายการใหม่';
+        form.reset();
+        document.getElementById('inputId').value = '';
+        document.getElementById('inputColor').value = 'bg-white';
+        document.getElementById('inputStatus').value = 'Active';
+        document.getElementById('inputFeatured').value = 'auto';
+      } else {
+        const item = STATE.apps.find((a) => String(a.id) === String(itemId));
+        if (!item) return;
+        title.textContent = 'แก้ไขข้อมูลระบบงาน';
+        document.getElementById('inputId').value = item.id;
+        document.getElementById('inputTitle').value = item.title;
+        document.getElementById('inputDescription').value = item.description || '';
+        document.getElementById('inputUrl').value = item.url;
+        document.getElementById('inputIcon').value = item.icon || '';
+        document.getElementById('inputColor').value = item.color || 'bg-white';
+        document.getElementById('inputStatus').value = item.status || 'Active';
+        document.getElementById('inputFeatured').value = item.featured || 'auto';
+        document.getElementById('inputCategory').value = item.category;
+      }
+
+      updateIconPreview();
+      dialog.showModal();
+    }
+
+    function updateIconPreview() {
+      const val = document.getElementById('inputIcon').value.trim();
+      const urlVal = document.getElementById('inputUrl').value.trim();
+      const color = document.getElementById('inputColor').value;
+      const box = document.getElementById('iconPreview');
+
+      const hasImg = isImageIcon(val) || !val;
+      box.className = `w-12 h-12 rounded-xl border border-slate-200 flex items-center justify-center text-xl overflow-hidden shrink-0 ${hasImg && color === 'bg-white' ? 'bg-white' : color}`;
+
+      if (val && isImageIcon(val)) {
+        box.innerHTML = `<img src="${escapeHtml(val)}" alt="" class="w-full h-full object-contain">`;
+      } else if (val) {
+        const textColor = color === 'bg-white' ? 'text-slate-600' : 'text-white';
+        box.innerHTML = `<i class="${escapeHtml(getSafeIconClass(val))} ${textColor}"></i>`;
+      } else if (urlVal && getFaviconUrl(urlVal)) {
+        box.innerHTML = `<img src="${escapeHtml(getFaviconUrl(urlVal))}" alt="" class="w-8 h-8 object-contain">`;
+      } else {
+        box.innerHTML = '<i class="fa-solid fa-link text-slate-300"></i>';
+      }
+    }
+
+    function openCategoryModal(mode, catId = null) {
+      const dialog = document.getElementById('categoryModal');
+      const title = document.getElementById('categoryModalTitle');
+      const form = document.getElementById('categoryForm');
+
+      if (mode === 'add') {
+        title.textContent = 'เพิ่มกลุ่มงานใหม่';
+        form.reset();
+        document.getElementById('catInputId').value = '';
+        document.getElementById('catInputIcon').value = 'fa-solid fa-folder';
+        document.getElementById('catInputOrder').value = STATE.categories.length + 1;
+      } else {
+        const cat = STATE.categories.find((c) => String(c.id) === String(catId));
+        if (!cat) return;
+        title.textContent = 'แก้ไขกลุ่มงาน';
+        document.getElementById('catInputId').value = cat.id;
+        document.getElementById('catInputName').value = cat.name;
+        document.getElementById('catInputIcon').value = cat.icon || 'fa-solid fa-folder';
+        document.getElementById('catInputOrder').value = cat.order || 1;
+      }
+      dialog.showModal();
+    }
+
+    // --- Admin Auth ---
+    function enterAdminMode(token, user, isDefaultPassword) {
+      STATE.isAdmin = true;
+      STATE.adminToken = token;
+      STATE.adminUser = user;
+      STATE.isDefaultPassword = Boolean(isDefaultPassword);
+
+      try {
+        sessionStorage.setItem(STORAGE_KEYS.ADMIN_TOKEN, token);
+        sessionStorage.setItem(STORAGE_KEYS.ADMIN_USER, user);
+      } catch (e) {}
+
+      document.getElementById('adminPanel').classList.remove('hidden');
+      document.getElementById('userView').classList.add('hidden');
+      document.getElementById('loginText').textContent = 'ออกจากระบบ';
+      document.getElementById('btnLogin').classList.add('border-rose-200', 'text-rose-700');
+      renderAdminAll();
+    }
+
+    function forceAdminLogout(notice) {
+      const oldToken = STATE.adminToken;
+      STATE.isAdmin = false;
+      STATE.adminToken = '';
+      STATE.adminUser = '';
+      STATE.isDefaultPassword = false;
+
+      try {
+        sessionStorage.removeItem(STORAGE_KEYS.ADMIN_TOKEN);
+        sessionStorage.removeItem(STORAGE_KEYS.ADMIN_USER);
+      } catch (e) {}
+
+      if (oldToken) google.script.run.adminLogout(oldToken);
+
+      document.getElementById('adminPanel').classList.add('hidden');
+      document.getElementById('userView').classList.remove('hidden');
+      document.getElementById('loginText').textContent = 'Admin';
+      document.getElementById('btnLogin').classList.remove('border-rose-200', 'text-rose-700');
+      renderBreadcrumbs();
+      renderSidebarMenus();
+
+      if (notice) showToast(notice, 'info');
+    }
+
+    async function handleLoginToggle() {
+      if (STATE.isAdmin) {
+        forceAdminLogout('ออกจากระบบผู้ดูแลเรียบร้อยแล้ว');
+        return;
+      }
+
+      const { value: formValues } = await Swal.fire({
+        title: 'เข้าสู่ระบบผู้ดูแล (Admin)',
+        html:
+          '<input id="swal-user" class="swal2-input" placeholder="ชื่อผู้ใช้" autocomplete="username">' +
+          '<input id="swal-pass" class="swal2-input" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">',
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'เข้าสู่ระบบ',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#0284c7',
+        preConfirm: () => {
+          const u = document.getElementById('swal-user').value.trim();
+          const p = document.getElementById('swal-pass').value;
+          if (!u || !p) {
+            Swal.showValidationMessage('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
+            return false;
+          }
+          return [u, p];
+        }
+      });
+
+      if (!formValues) return;
+
+      showLoading(true, 'กำลังตรวจสอบสิทธิ์...');
+      google.script.run
+        .withSuccessHandler((res) => {
+          showLoading(false);
+          if (res && res.success) {
+            enterAdminMode(res.token, res.user, res.isDefaultPassword);
+            showToast('เข้าสู่ระบบผู้ดูแลสำเร็จ', 'success');
+          } else {
+            Swal.fire('เข้าสู่ระบบไม่สำเร็จ', (res && res.message) || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error');
+          }
+        })
+        .withFailureHandler(handleServerFailure)
+        .adminLogin(formValues[0], formValues[1]);
+    }
+
+    function restoreAdminSessionIfValid() {
+      let savedToken = '';
+      try { savedToken = sessionStorage.getItem(STORAGE_KEYS.ADMIN_TOKEN) || ''; } catch (e) {}
+      if (!savedToken) return;
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (res && res.valid) {
+            enterAdminMode(savedToken, res.user, res.isDefaultPassword);
+          } else {
+            try { sessionStorage.removeItem(STORAGE_KEYS.ADMIN_TOKEN); } catch (e) {}
+          }
+        })
+        .withFailureHandler(() => {})
+        .verifyAdminSession(savedToken);
+    }
+
+    // --- Navigation Filter Helper ---
+    function selectPortalFilter(filterVal) {
+      if (STATE.isAdmin) {
+        document.getElementById('adminPanel').classList.add('hidden');
+        document.getElementById('userView').classList.remove('hidden');
+        STATE.isAdmin = false;
+      }
+      STATE.activeCategory = filterVal;
+      renderPortal();
+      closeMobileDrawerFn();
+    }
+
+    // --- Event Binding ---
+    function bindEvents() {
+      // Search
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('btnClearSearch');
+      searchInput.addEventListener('input', debounce(() => {
+        STATE.searchQuery = searchInput.value;
+        clearBtn.classList.toggle('hidden', !STATE.searchQuery);
+        renderPortal();
+      }, 180));
+
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        STATE.searchQuery = '';
+        clearBtn.classList.add('hidden');
+        renderPortal();
+        searchInput.focus();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && !STATE.isAdmin && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+
+      // Carousel Prev / Next
+      const track = document.getElementById('featuredCarouselTrack');
+      document.getElementById('btnCarouselPrev').addEventListener('click', () => track.scrollBy({ left: -310, behavior: 'smooth' }));
+      document.getElementById('btnCarouselNext').addEventListener('click', () => track.scrollBy({ left: 310, behavior: 'smooth' }));
+
+      // Logo Lightbox
+      document.getElementById('btnLogoLightbox').addEventListener('click', () => {
+        openLightbox('https://img2.pic.in.th/pic/3-e709c7a2bce14f31.png', 'ตราสัญลักษณ์โรงเรียนบ้านปูลาเจ๊ะมูดอ', 'สำนักงานเขตพื้นที่การศึกษาประถมศึกษานราธิวาส เขต 2');
+      });
+      document.getElementById('btnCloseLightbox').addEventListener('click', () => document.getElementById('lightboxModal').close());
+
+      // Topbar Controls
+      document.getElementById('btnLogin').addEventListener('click', handleLoginToggle);
+      document.getElementById('btnRefreshData').addEventListener('click', () => refreshFromServer(true, true));
+      document.getElementById('btnGoChangePass').addEventListener('click', () => switchAdminTab('settings'));
+      document.getElementById('btnToggleFontSize').addEventListener('click', () => {
+        const currentlyLarge = document.documentElement.classList.contains('font-large');
+        applyFontSize(currentlyLarge ? 'normal' : 'large');
+        showToast(currentlyLarge ? 'ปรับขนาดตัวอักษรเป็นมาตรฐาน' : 'ปรับขนาดตัวอักษรใหญ่ขึ้นแล้ว', 'info');
+      });
+
+      // Popover Quick Actions
+      document.getElementById('quickMenuPopover').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-quick-action]');
+        if (!btn) return;
+        const action = btn.dataset.quickAction;
+        if (action === 'font-normal') { applyFontSize('normal'); showToast('ขนาดตัวอักษรมาตรฐาน', 'info'); }
+        if (action === 'font-large') { applyFontSize('large'); showToast('ขนาดตัวอักษรใหญ่ (อ่านง่าย)', 'info'); }
+        if (action === 'clear-favs') {
+          STATE.favorites = [];
+          saveFavorites();
+          renderPortal();
+          showToast('ล้างรายการโปรดทั้งหมดแล้ว', 'info');
+        }
+        const pop = document.getElementById('quickMenuPopover');
+        if (pop.hidePopover) pop.hidePopover();
+      });
+
+      // Close Announcement
+      document.getElementById('btnCloseAnnouncement').addEventListener('click', () => {
+        try { sessionStorage.setItem(STORAGE_KEYS.DISMISSED_ANNOUNCEMENT, STATE.settings.announcementText || ''); } catch (e) {}
+        document.getElementById('announcementBanner').classList.add('hidden');
+      });
+
+      // Delegated Navigation Filters (Sidebar, Drawer, Hero Tiles, Category Pills, Breadcrumbs, Empty State)
+      document.addEventListener('click', (e) => {
+        const navBtn = e.target.closest('[data-nav-filter], [data-hero-filter]');
+        if (navBtn) {
+          const val = navBtn.dataset.navFilter || navBtn.dataset.heroFilter;
+          if (val) selectPortalFilter(val);
+        }
+      });
+
+      // Portal Card Actions (Favorite, Copy URL, Click Track)
+      document.getElementById('userView').addEventListener('click', (e) => {
+        const favBtn = e.target.closest('[data-action="toggle-fav"]');
+        if (favBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleFavorite(favBtn.dataset.id);
+          return;
+        }
+        const copyBtn = e.target.closest('[data-action="copy-url"]');
+        if (copyBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const url = copyBtn.dataset.url;
+          if (navigator.clipboard && url && url !== '#') {
+            navigator.clipboard.writeText(url).then(() => showToast('คัดลอกลิงก์เรียบร้อยแล้ว', 'success')).catch(() => showToast('ไม่สามารถคัดลอกลิงก์ได้', 'warning'));
+          }
+          return;
+        }
+        const link = e.target.closest('[data-action="track-click"]');
+        if (link) {
+          const id = link.dataset.id;
+          const found = STATE.apps.find((a) => String(a.id) === String(id));
+          if (found) found.clicks = (found.clicks || 0) + 1;
+          google.script.run.withFailureHandler(() => {}).trackClick(id);
+        }
+      });
+
+      // Admin Tabs & Search
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchAdminTab(btn.dataset.adminTab));
+      });
+      document.getElementById('adminSearchInput').addEventListener('input', debounce((e) => {
+        STATE.adminSearchQuery = e.target.value;
+        STATE.adminAppsPage = 1;
+        renderAdminTable();
+      }, 150));
+
+      // Admin Pagination
+      document.getElementById('adminAppsPagination').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-page]');
+        if (!btn || btn.disabled) return;
+        STATE.adminAppsPage = parseInt(btn.dataset.page, 10) || 1;
+        renderAdminTable();
+      });
+
+      // Logs Date Picker Filter
+      document.getElementById('logDateFilter').addEventListener('change', (e) => {
+        STATE.logDateFilter = e.target.value;
+        renderFilteredLogs();
+      });
+      document.getElementById('btnClearLogDate').addEventListener('click', () => {
+        STATE.logDateFilter = '';
+        document.getElementById('logDateFilter').value = '';
+        renderFilteredLogs();
+      });
+      document.getElementById('btnReloadLogs').addEventListener('click', loadAdminLogs);
+
+      // Admin Add Buttons
+      document.getElementById('btnAddApp').addEventListener('click', () => openAppModal('add'));
+      document.getElementById('btnAddCategory').addEventListener('click', () => openCategoryModal('add'));
+
+      // Admin App Table Actions
+      document.getElementById('adminTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+
+        if (action === 'edit-app') {
+          openAppModal('edit', id);
+        } else if (action === 'toggle-status') {
+          showLoading(true, 'กำลังอัปเดตสถานะ...');
+          google.script.run
+            .withSuccessHandler((res) => {
+              showLoading(false);
+              if (res && res.success) {
+                showToast('อัปเดตสถานะเรียบร้อยแล้ว', 'success');
+                refreshFromServer(true, false);
+              } else handleAdminResponseError(res);
+            })
+            .withFailureHandler(handleServerFailure)
+            .toggleItemStatus(STATE.adminToken, id, btn.dataset.status);
+        } else if (action === 'reset-clicks') {
+          Swal.fire({
+            title: 'รีเซ็ตยอดคลิกเป็น 0?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยัน',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: '#0284c7'
+          }).then((r) => {
+            if (!r.isConfirmed) return;
+            showLoading(true, 'กำลังรีเซ็ตยอดคลิก...');
+            google.script.run
+              .withSuccessHandler((res) => {
+                showLoading(false);
+                if (res && res.success) {
+                  showToast('รีเซ็ตยอดคลิกเรียบร้อยแล้ว', 'success');
+                  refreshFromServer(true, false);
+                } else handleAdminResponseError(res);
+              })
+              .withFailureHandler(handleServerFailure)
+              .resetClicks(STATE.adminToken, id);
+          });
+        } else if (action === 'delete-app') {
+          Swal.fire({
+            title: 'ยืนยันการลบรายการนี้?',
+            text: 'เมื่อลบแล้วจะไม่สามารถกู้คืนได้',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e11d48',
+            confirmButtonText: 'ลบข้อมูล',
+            cancelButtonText: 'ยกเลิก'
+          }).then((r) => {
+            if (!r.isConfirmed) return;
+            showLoading(true, 'กำลังลบข้อมูล...');
+            google.script.run
+              .withSuccessHandler((res) => {
+                showLoading(false);
+                if (res && res.success) {
+                  showToast('ลบข้อมูลเรียบร้อยแล้ว', 'success');
+                  refreshFromServer(true, false);
+                } else handleAdminResponseError(res);
+              })
+              .withFailureHandler(handleServerFailure)
+              .deleteData(STATE.adminToken, id);
+          });
+        }
+      });
+
+      // Admin Category Table Actions
+      document.getElementById('categoryTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+        if (action === 'edit-category') {
+          openCategoryModal('edit', id);
+        } else if (action === 'delete-category') {
+          Swal.fire({
+            title: 'ยืนยันการลบกลุ่มงานนี้?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e11d48',
+            confirmButtonText: 'ลบกลุ่มงาน',
+            cancelButtonText: 'ยกเลิก'
+          }).then((r) => {
+            if (!r.isConfirmed) return;
+            showLoading(true, 'กำลังลบกลุ่มงาน...');
+            google.script.run
+              .withSuccessHandler((res) => {
+                showLoading(false);
+                if (res && res.success) {
+                  showToast('ลบกลุ่มงานเรียบร้อยแล้ว', 'success');
+                  refreshFromServer(true, false);
+                } else handleAdminResponseError(res);
+              })
+              .withFailureHandler(handleServerFailure)
+              .deleteCategory(STATE.adminToken, id);
+          });
+        }
+      });
+
+      // App Modal Controls
+      const appDialog = document.getElementById('dataModal');
+      document.getElementById('btnCloseAppModal').addEventListener('click', () => appDialog.close());
+      document.getElementById('btnCancelAppModal').addEventListener('click', () => appDialog.close());
+      document.getElementById('inputIcon').addEventListener('input', updateIconPreview);
+      document.getElementById('inputUrl').addEventListener('input', updateIconPreview);
+      document.getElementById('inputColor').addEventListener('change', updateIconPreview);
+
+      document.getElementById('btnAutoFavicon').addEventListener('click', () => {
+        const fav = getFaviconUrl(document.getElementById('inputUrl').value.trim());
+        if (!fav) {
+          showToast('กรุณากรอก URL ให้ถูกต้องก่อนดึง Favicon', 'warning');
+          return;
+        }
+        document.getElementById('inputIcon').value = fav;
+        document.getElementById('inputColor').value = 'bg-white';
+        updateIconPreview();
+      });
+
+      document.getElementById('quickIconPicker').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-icon]');
+        if (!btn) return;
+        document.getElementById('inputIcon').value = btn.dataset.pickIcon;
+        if (document.getElementById('inputColor').value === 'bg-white') {
+          document.getElementById('inputColor').value = 'bg-blue-600';
+        }
+        updateIconPreview();
+      });
+
+      document.getElementById('appForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('inputId').value;
+        const formObj = {
+          id,
+          title: document.getElementById('inputTitle').value.trim(),
+          description: document.getElementById('inputDescription').value.trim(),
+          url: document.getElementById('inputUrl').value.trim(),
+          icon: document.getElementById('inputIcon').value.trim(),
+          color: document.getElementById('inputColor').value,
+          featured: document.getElementById('inputFeatured').value,
+          status: document.getElementById('inputStatus').value,
+          category: document.getElementById('inputCategory').value
+        };
+        appDialog.close();
+        showLoading(true, 'กำลังบันทึกข้อมูล...');
+        const onDone = (res) => {
+          showLoading(false);
+          if (res && res.success) {
+            showToast(res.message || 'บันทึกเรียบร้อยแล้ว', 'success');
+            refreshFromServer(true, false);
+          } else handleAdminResponseError(res);
+        };
+        if (id) google.script.run.withSuccessHandler(onDone).withFailureHandler(handleServerFailure).updateData(STATE.adminToken, formObj);
+        else google.script.run.withSuccessHandler(onDone).withFailureHandler(handleServerFailure).addData(STATE.adminToken, formObj);
+      });
+
+      // Category Modal
+      const catDialog = document.getElementById('categoryModal');
+      document.getElementById('btnCloseCategoryModal').addEventListener('click', () => catDialog.close());
+      document.getElementById('btnCancelCategoryModal').addEventListener('click', () => catDialog.close());
+      document.getElementById('categoryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const payload = {
+          id: document.getElementById('catInputId').value,
+          name: document.getElementById('catInputName').value.trim(),
+          icon: document.getElementById('catInputIcon').value.trim(),
+          order: parseInt(document.getElementById('catInputOrder').value, 10) || 1
+        };
+        catDialog.close();
+        showLoading(true, 'กำลังบันทึกกลุ่มงาน...');
+        google.script.run
+          .withSuccessHandler((res) => {
+            showLoading(false);
+            if (res && res.success) {
+              showToast(res.message || 'บันทึกกลุ่มงานแล้ว', 'success');
+              refreshFromServer(true, false);
+            } else handleAdminResponseError(res);
+          })
+          .withFailureHandler(handleServerFailure)
+          .saveCategory(STATE.adminToken, payload);
+      });
+
+      // Settings Form
+      document.getElementById('settingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const payload = {
+          announcementEnabled: document.getElementById('settingAnnouncementEnabled').checked,
+          announcementType: document.getElementById('settingAnnouncementType').value,
+          announcementText: document.getElementById('settingAnnouncementText').value.trim()
+        };
+        showLoading(true, 'กำลังบันทึกประกาศ...');
+        google.script.run
+          .withSuccessHandler((res) => {
+            showLoading(false);
+            if (res && res.success) {
+              try { sessionStorage.removeItem(STORAGE_KEYS.DISMISSED_ANNOUNCEMENT); } catch (err) {}
+              showToast('บันทึกการตั้งค่าประกาศแล้ว', 'success');
+              refreshFromServer(true, false);
+            } else handleAdminResponseError(res);
+          })
+          .withFailureHandler(handleServerFailure)
+          .saveSettings(STATE.adminToken, payload);
+      });
+
+      // Password Form
+      document.getElementById('passwordForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newUsername = document.getElementById('inputNewUsername').value.trim();
+        const currentPassword = document.getElementById('inputCurrentPassword').value;
+        const newPassword = document.getElementById('inputNewPassword').value;
+        const confirmPassword = document.getElementById('inputConfirmPassword').value;
+        if (newPassword !== confirmPassword) {
+          Swal.fire('รหัสผ่านไม่ตรงกัน', 'กรุณากรอกยืนยันรหัสผ่านใหม่ให้ตรงกัน', 'warning');
+          return;
+        }
+        showLoading(true, 'กำลังอัปเดตรหัสผ่าน...');
+        google.script.run
+          .withSuccessHandler((res) => {
+            showLoading(false);
+            if (res && res.success) {
+              STATE.isDefaultPassword = false;
+              STATE.adminUser = newUsername;
+              document.getElementById('defaultPassWarning').classList.add('hidden');
+              document.getElementById('passwordForm').reset();
+              document.getElementById('inputNewUsername').value = newUsername;
+              showToast('เปลี่ยนรหัสผ่านผู้ดูแลเรียบร้อยแล้ว', 'success');
+            } else handleAdminResponseError(res);
+          })
+          .withFailureHandler(handleServerFailure)
+          .changeAdminPassword(STATE.adminToken, { newUsername, currentPassword, newPassword });
+      });
+    }
+
+    // --- Boot ---
+    document.addEventListener('DOMContentLoaded', () => {
+      initFontSize();
+      loadFavorites();
+      setupDialogFallbacks();
+      setupMobileDrawer();
+      setupDesktopSidebar();
+      bindEvents();
+
+      if (window.__PULA_INITIAL_DATA__) {
+        applyBootstrapData(window.__PULA_INITIAL_DATA__);
+      } else {
+        refreshFromServer(false, true);
+      }
+      restoreAdminSessionIfValid();
+    });
+  })();
+</script>

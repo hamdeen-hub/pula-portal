@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <base target="_top">
+   <link rel="icon" type="image/png" sizes="16x16"  href="https://img2.pic.in.th/favicon-16x1634921ca52ea578a9.png">
+<meta name="msapplication-TileColor" content="#ffffff">
+<meta name="theme-color" content="#ffffff">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Sarabun', 'sans-serif'] },
+          colors: {
+            primary: '#064e3b',
+            secondary: '#10b981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    
+    .fade-in { animation: fadeIn 0.5s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    /* Grid พื้นฐาน */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr); /* มือถือ 2 คอลัมน์ */
+      gap: 1rem;
+      grid-auto-flow: dense; /* สำคัญ: ให้บล็อกเรียงตัวกันแน่น */
+    }
+    @media (min-width: 768px) {
+      .bento-grid { grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+    }
+    
+    /* Class สำหรับแอพยอดฮิต (ขนาดใหญ่) */
+    .col-span-2 { grid-column: span 2; }
+    .row-span-2 { grid-row: span 2; }
+
+    .brand-logo { height: 50px; width: auto; object-fit: contain; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen relative flex flex-col">
+
+  <div id="loadingOverlay" class="fixed inset-0 bg-white/95 z-50 flex flex-col items-center justify-center">
+    <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-primary"></div>
+    <p class="mt-4 text-primary font-bold animate-pulse">กำลังโหลดข้อมูล...</p>
+  </div>
+
+  <nav class="bg-white shadow-sm sticky top-0 z-40 border-b border-gray-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-20 items-center">
+        <div class="flex items-center gap-3">
+          <img src="https://img2.pic.in.th/pic/3-e709c7a2bce14f31.png" alt="PULA Logo" class="brand-logo">
+          <div class="flex flex-col justify-center">
+            <h1 class="font-bold text-lg md:text-xl text-primary leading-tight">PULA Portal</h1>
+            <span class="text-[10px] md:text-xs text-gray-500 font-medium">โรงเรียนบ้านปูลาเจ๊ะมูดอ สพป.นราธิวาส เขต 2</span>
+          </div>
+        </div>
+        <button id="btnLogin" onclick="toggleLogin()" class="text-sm text-gray-400 hover:text-primary transition flex items-center gap-2 border border-gray-200 px-3 py-1 rounded-full hover:bg-gray-50">
+          <i class="fa-solid fa-user-gear"></i> <span id="loginText" class="hidden sm:inline">Admin</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow max-w-6xl mx-auto px-4 py-8 w-full" id="userView">
+    
+    <div class="mb-10 text-center max-w-lg mx-auto">
+      <div class="relative group">
+        <input type="text" id="searchInput" onkeyup="filterApps()" placeholder="ค้นหาระบบงาน..." 
+          class="w-full pl-12 pr-4 py-3 rounded-full border border-gray-200 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-primary transition text-gray-600">
+        <i class="fa-solid fa-search absolute left-5 top-4 text-gray-300 group-focus-within:text-primary transition"></i>
+      </div>
+    </div>
+
+    <div id="appContainer" class="space-y-12 pb-10">
+      </div>
+  </main>
+
+  <section id="adminPanel" class="hidden max-w-6xl mx-auto px-4 py-8 fade-in w-full">
+    <div class="flex justify-between items-center mb-6 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+      <div class="flex items-center gap-2">
+         <div class="bg-primary/10 p-2 rounded-lg text-primary"><i class="fa-solid fa-layer-group"></i></div>
+         <h2 class="text-xl font-bold text-gray-800">จัดการระบบงาน</h2>
+      </div>
+      <button onclick="openModal('add')" class="bg-primary hover:bg-green-800 text-white px-4 py-2 rounded-lg shadow-sm transition flex items-center gap-2 text-sm">
+        <i class="fa-solid fa-plus"></i> เพิ่มรายการ
+      </button>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-gray-50 text-gray-600 uppercase font-bold tracking-wider">
+            <tr>
+              <th class="px-6 py-4 w-20 text-center">Icon</th>
+              <th class="px-6 py-4">ชื่อระบบ</th>
+              <th class="px-6 py-4">กลุ่มงาน</th>
+              <th class="px-6 py-4 text-center">ยอดคลิก</th>
+              <th class="px-6 py-4 w-32">สถานะ</th>
+              <th class="px-6 py-4 w-32 text-center">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody" class="divide-y divide-gray-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div id="dataModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-md transform scale-95 opacity-0 transition-all duration-300 max-h-[90vh] overflow-y-auto" id="modalContent">
+      <div class="p-6">
+        <div class="flex justify-between items-center mb-6 border-b pb-4">
+          <h3 id="modalTitle" class="text-xl font-bold text-gray-800">เพิ่มรายการใหม่</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-red-50 text-gray-400 hover:text-red-500 flex items-center justify-center transition"><i class="fa-solid fa-times"></i></button>
+        </div>
+        
+        <form id="appForm" onsubmit="handleFormSubmit(event)">
+          <input type="hidden" id="inputId">
+          
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1">กลุ่มงาน</label>
+              <select id="inputCategory" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none cursor-pointer bg-white">
+                <option value="งานวิชาการ">งานวิชาการ</option>
+                <option value="งานงบประมาณ">งานงบประมาณ</option>
+                <option value="งานบริหารบุคคล">งานบริหารบุคคล</option>
+                <option value="งานบริหารทั่วไป">งานบริหารทั่วไป</option>
+                <option value="ระบบอื่น ๆ ">ระบบอื่น ๆ </option>
+                <option value="ผู้ช่วย AI ">ผู้ช่วย AI </option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1">ชื่อระบบ</label>
+              <input type="text" id="inputTitle" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none transition">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-1">URL ลิงค์</label>
+              <input type="url" id="inputUrl" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none transition text-blue-600">
+            </div>
+
+            <div class="bg-gray-50 p-3 rounded-lg border border-gray-200">
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Icon (รูปภาพ / FontAwesome)</label>
+              <div class="flex items-center gap-3 mb-2">
+                <div id="iconPreview" class="w-12 h-12 rounded-lg bg-white border flex items-center justify-center text-xl text-gray-400 overflow-hidden">
+                  <i class="fa-solid fa-image"></i>
+                </div>
+                <input type="text" id="inputIcon" oninput="updateIconPreview()" placeholder="https://... หรือ fa-solid fa-..." 
+                  class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">สีพื้นหลัง</label>
+                <select id="inputColor" onchange="updateIconPreview()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
+                  <option value="bg-white">สีขาว (รูปภาพ)</option>
+                  <option value="bg-emerald-600">เขียว</option>
+                  <option value="bg-blue-600">น้ำเงิน</option>
+                  <option value="bg-indigo-600">ม่วง</option>
+                  <option value="bg-rose-600">แดง</option>
+                  <option value="bg-amber-500">ส้ม</option>
+                  <option value="bg-pink-500">ชมพู</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">สถานะ</label>
+                <select id="inputStatus" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
+                  <option value="Active">ใช้งาน</option>
+                  <option value="Inactive">ปิดใช้งาน</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex gap-3">
+            <button type="button" onclick="closeModal()" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">ยกเลิก</button>
+            <button type="submit" class="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-green-800 shadow">บันทึก</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-gray-200 mt-auto py-8">
+    <div class="text-center px-4">
+      <p class="text-primary font-bold mb-1">PULA Portal © 2025</p>
+      <p class="text-sm text-gray-500">
+        พัฒนาโดย : นายฮัมดีน กะสูเมาะ <br class="sm:hidden">
+        <span class="hidden sm:inline"> | </span>
+        ผู้อำนวยการโรงเรียนบ้านปูลาเจ๊ะมูดอ
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    let globalData = [];
+    let isAdmin = false;
+    // กำหนดลำดับกลุ่มงาน
+    const CATEGORIES = ['งานวิชาการ', 'งานงบประมาณ', 'งานบริหารบุคคล', 'งานบริหารทั่วไป', 'ระบบอื่น ๆ ', 'ผู้ช่วย AI'];
+
+    document.addEventListener('DOMContentLoaded', fetchData);
+
+    function fetchData() {
+      showLoading(true);
+      google.script.run
+        .withSuccessHandler((data) => {
+          globalData = data;
+          renderByGroups(data); // เปลี่ยนวิธีการ Render เป็นแบบกลุ่ม
+          renderAdminTable(data);
+          showLoading(false);
+        })
+        .withFailureHandler(() => {
+          showLoading(false);
+          Swal.fire('Error', 'ไม่สามารถโหลดข้อมูลได้', 'error');
+        })
+        .getData();
+    }
+
+    function showLoading(isLoading) {
+      const loader = document.getElementById('loadingOverlay');
+      loader.classList.toggle('hidden', !isLoading);
+    }
+
+    // --- Helper: Render Icon ---
+    function getIconHtml(iconStr, customClass = "") {
+      if (iconStr && (iconStr.startsWith('http') || iconStr.startsWith('data:image'))) {
+        return `<img src="${iconStr}" class="w-full h-full object-contain ${customClass}">`;
+      } 
+      return `<i class="${iconStr || 'fa-solid fa-link'} ${customClass}"></i>`;
+    }
+
+    // --- Main Render Function (Grouped & Bento Size) ---
+    function renderByGroups(data) {
+      const container = document.getElementById('appContainer');
+      const filteredData = data.filter(item => item.status === 'Active');
+      let html = '';
+
+      if (filteredData.length === 0) {
+        container.innerHTML = `<div class="text-center text-gray-400 py-10">ไม่พบระบบงาน</div>`;
+        return;
+      }
+
+      // วนลูปตาม 4 กลุ่มงาน
+      CATEGORIES.forEach(category => {
+        // กรองข้อมูลเฉพาะกลุ่มนี้ และเรียงตามจำนวนคลิก (มากไปน้อย)
+        const groupItems = filteredData
+          .filter(item => item.category === category)
+          .sort((a, b) => b.clicks - a.clicks);
+
+        if (groupItems.length > 0) {
+          // หา Max Click ของกลุ่มนี้เพื่อกำหนดปุ่มใหญ่ (ต้องมีคลิก > 0)
+          const maxClicks = groupItems.length > 0 ? groupItems[0].clicks : 0;
+          
+          html += `
+            <div class="fade-in">
+              <h3 class="text-xl font-bold text-gray-700 mb-4 border-l-4 border-primary pl-3 flex items-center gap-2">
+                ${category} 
+                <span class="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full font-normal">${groupItems.length} ระบบ</span>
+              </h3>
+              <div class="bento-grid">
+          `;
+
+          groupItems.forEach((item, index) => {
+             // Bento Logic: ตัวแรกสุดของกลุ่ม (ที่มีคลิกสูงสุด) จะใหญ่ ถ้ามีคลิกมากกว่า 0
+             // หรือจะกำหนดแบบ Manual ก็ได้ แต่นี่ใช้ Logic อัตโนมัติ "ยอดฮิต = ใหญ่"
+             const isPopular = (index === 0 && item.clicks > 5); // ต้องมีคลิก > 5 ถึงจะขยาย
+             const sizeClass = isPopular ? 'col-span-2 row-span-2' : '';
+             const textClass = isPopular ? 'text-xl' : 'text-md';
+             const iconSize = isPopular ? 'w-20 h-20' : 'w-14 h-14';
+
+             const isImage = item.icon.startsWith('http');
+             const bgColorClass = isImage && item.color === 'bg-white' ? 'bg-white' : item.color;
+             const iconContent = getIconHtml(item.icon, isImage ? '' : 'text-white ' + (isPopular ? 'text-4xl' : 'text-2xl'));
+
+             html += `
+              <a href="${item.url}" target="_blank" onclick="recordClick('${item.id}')" 
+                 class="${sizeClass} group relative overflow-hidden rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white border border-gray-100 block h-full min-h-[160px]">
+                <div class="absolute inset-0 ${bgColorClass !== 'bg-white' ? bgColorClass : 'bg-primary'} opacity-0 group-hover:opacity-5 transition-opacity"></div>
+                <div class="p-4 flex flex-col items-center justify-center text-center h-full gap-3">
+                  <div class="${iconSize} rounded-2xl ${bgColorClass} flex items-center justify-center shadow-sm p-2 transition-transform duration-300 group-hover:scale-110">
+                    ${iconContent}
+                  </div>
+                  <div class="w-full px-2">
+                    <h3 class="font-bold text-gray-700 ${textClass} leading-snug group-hover:text-primary transition-colors line-clamp-2">${item.title}</h3>
+                  </div>
+                </div>
+              </a>
+             `;
+          });
+
+          html += `</div></div>`; // End Grid & Section
+        }
+      });
+
+      container.innerHTML = html;
+    }
+
+    // --- Click Tracking ---
+    function recordClick(id) {
+      // ส่งข้อมูลไปหลังบ้าน แต่ไม่ต้องรอผลลัพธ์ (Fire and forget)
+      google.script.run.trackClick(id);
+    }
+
+    // --- Admin Table ---
+    function renderAdminTable(data) {
+      const tbody = document.getElementById('adminTableBody');
+      let html = '';
+      
+      data.forEach(item => {
+        const statusBadge = item.status === 'Active' 
+          ? '<span class="text-green-600 bg-green-50 px-2 py-1 rounded text-xs">Active</span>'
+          : '<span class="text-red-500 bg-red-50 px-2 py-1 rounded text-xs">Inactive</span>';
+        
+        const iconDisplay = getIconHtml(item.icon, item.icon.startsWith('http') ? 'h-8 w-8' : 'text-xl text-gray-500');
+
+        html += `
+          <tr class="hover:bg-gray-50 border-b border-gray-50">
+            <td class="px-6 py-4 text-center"><div class="flex justify-center h-8 w-8 mx-auto">${iconDisplay}</div></td>
+            <td class="px-6 py-4 font-medium text-gray-800">${item.title}</td>
+            <td class="px-6 py-4 text-gray-500">${item.category || '-'}</td>
+            <td class="px-6 py-4 text-center font-bold text-primary">${item.clicks}</td>
+            <td class="px-6 py-4">${statusBadge}</td>
+            <td class="px-6 py-4 text-center flex justify-center gap-2">
+              <button onclick='openModal("edit", ${JSON.stringify(item)})' class="text-blue-500 hover:bg-blue-50 p-2 rounded-full"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteItem('${item.id}')" class="text-red-500 hover:bg-red-50 p-2 rounded-full"><i class="fa-solid fa-trash-alt"></i></button>
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    // --- Search Filter ---
+    function filterApps() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      if (!query) {
+        renderByGroups(globalData);
+        return;
+      }
+      // ถ้าค้นหา ให้แสดงรวมกันเลยไม่ต้องแยกกลุ่ม (หรือจะแยกก็ได้แล้วแต่ดีไซน์)
+      // ในที่นี้ขอแสดงแบบแยกกลุ่มเหมือนเดิม แต่กรองเฉพาะตัวที่เจอ
+      const filtered = globalData.filter(item => item.title.toLowerCase().includes(query));
+      renderByGroups(filtered);
+    }
+
+    // --- Modal & CRUD (Updated with Category) ---
+    function openModal(mode, item = null) {
+      const modal = document.getElementById('dataModal');
+      const content = document.getElementById('modalContent');
+      const title = document.getElementById('modalTitle');
+      const form = document.getElementById('appForm');
+
+      modal.classList.remove('hidden');
+      setTimeout(() => content.classList.replace('scale-95', 'scale-100'), 10);
+      setTimeout(() => content.classList.replace('opacity-0', 'opacity-100'), 10);
+
+      if (mode === 'add') {
+        title.innerText = 'เพิ่มรายการใหม่';
+        form.reset();
+        document.getElementById('inputId').value = '';
+        document.getElementById('inputColor').value = 'bg-white';
+        document.getElementById('inputStatus').value = 'Active';
+        document.getElementById('inputCategory').value = 'งานวิชาการ';
+      } else {
+        title.innerText = 'แก้ไขข้อมูล';
+        document.getElementById('inputId').value = item.id;
+        document.getElementById('inputTitle').value = item.title;
+        document.getElementById('inputUrl').value = item.url;
+        document.getElementById('inputIcon').value = item.icon;
+        document.getElementById('inputColor').value = item.color;
+        document.getElementById('inputStatus').value = item.status;
+        document.getElementById('inputCategory').value = item.category;
+      }
+      updateIconPreview();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('dataModal');
+      const content = document.getElementById('modalContent');
+      content.classList.replace('scale-100', 'scale-95');
+      content.classList.replace('opacity-100', 'opacity-0');
+      setTimeout(() => modal.classList.add('hidden'), 300);
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('inputId').value;
+      const formObj = {
+        id: id,
+        title: document.getElementById('inputTitle').value,
+        url: document.getElementById('inputUrl').value,
+        icon: document.getElementById('inputIcon').value,
+        color: document.getElementById('inputColor').value,
+        status: document.getElementById('inputStatus').value,
+        category: document.getElementById('inputCategory').value
+      };
+
+      closeModal();
+      showLoading(true);
+
+      const runSuccess = (res) => {
+        showLoading(false);
+        if(res.success) {
+          Swal.fire({icon: 'success', title: 'สำเร็จ', showConfirmButton: false, timer: 1500});
+          fetchData();
+        }
+      };
+
+      if (id) google.script.run.withSuccessHandler(runSuccess).updateData(formObj);
+      else google.script.run.withSuccessHandler(runSuccess).addData(formObj);
+    }
+
+    function deleteItem(id) {
+      Swal.fire({
+        title: 'ยืนยันการลบ?', icon: 'warning', showCancelButton: true,
+        confirmButtonColor: '#d33', confirmButtonText: 'ลบข้อมูล', cancelButtonText: 'ยกเลิก'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          showLoading(true);
+          google.script.run.withSuccessHandler(res => {
+            showLoading(false);
+            if(res.success) {
+              Swal.fire({icon: 'success', title: 'ลบแล้ว', showConfirmButton: false, timer: 1500});
+              fetchData();
+            }
+          }).deleteData(id);
+        }
+      });
+    }
+
+    function updateIconPreview() {
+      const val = document.getElementById('inputIcon').value;
+      const color = document.getElementById('inputColor').value;
+      const box = document.getElementById('iconPreview');
+      
+      box.className = `w-12 h-12 rounded-lg border flex items-center justify-center text-xl overflow-hidden ${color}`;
+      
+      if (val && (val.startsWith('http') || val.startsWith('data:image'))) {
+        box.innerHTML = `<img src="${val}" class="w-full h-full object-contain">`;
+      } else if (val) {
+        const textColor = (color === 'bg-white') ? 'text-gray-600' : 'text-white';
+        box.innerHTML = `<i class="${val} ${textColor}"></i>`;
+      } else {
+        box.innerHTML = `<i class="fa-solid fa-image text-gray-300"></i>`;
+        box.className = `w-12 h-12 rounded-lg bg-white border flex items-center justify-center text-xl overflow-hidden`;
+      }
+    }
+
+    // Login Logic (เหมือนเดิม)
+    async function toggleLogin() {
+       if (isAdmin) {
+        isAdmin = false;
+        document.getElementById('adminPanel').classList.add('hidden');
+        document.getElementById('userView').classList.remove('hidden');
+        document.getElementById('loginText').innerText = 'Admin';
+        document.getElementById('btnLogin').classList.remove('text-red-500', 'border-red-200', 'bg-red-50');
+        document.getElementById('btnLogin').classList.add('text-gray-400');
+      } else {
+        const { value: formValues } = await Swal.fire({
+          title: 'Admin Login',
+          html: '<input id="swal-input1" class="swal2-input" placeholder="User"><input id="swal-input2" class="swal2-input" type="password" placeholder="Pass">',
+          focusConfirm: false,
+          showCancelButton: true,
+          preConfirm: () => [document.getElementById('swal-input1').value, document.getElementById('swal-input2').value]
+        });
+        if (formValues && formValues[0] === 'admin' && formValues[1] === 'admin1234') {
+          isAdmin = true;
+          document.getElementById('adminPanel').classList.remove('hidden');
+          document.getElementById('userView').classList.add('hidden');
+          document.getElementById('loginText').innerText = 'Logout';
+          const btn = document.getElementById('btnLogin');
+          btn.classList.remove('text-gray-400');
+          btn.classList.add('text-red-500', 'border-red-200', 'bg-red-50');
+        } else if (formValues) {
+          Swal.fire('Error', 'Invalid credentials', 'error');
+        }
+      }
+    }
+  </script>
+</body>
+</html>
