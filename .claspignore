@@ -1,4 +1,5 @@
 backup/**
+docs/**
 README.md
 .git/**
 .gitignore
