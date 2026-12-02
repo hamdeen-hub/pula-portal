@@ -72,14 +72,14 @@
       const safeCustom = escapeHtml(customClass);
 
       if (isImageIcon(cleaned)) {
-        return `<img src="${escapeHtml(cleaned)}" alt="" loading="lazy" class="w-full h-full object-contain ${safeCustom}" onerror="this.onerror=null; this.replaceWith(Object.assign(document.createElement('i'), { className: 'fa-solid fa-globe text-sky-500 text-2xl' }));">`;
+        return `<img src="${escapeHtml(cleaned)}" alt="" loading="lazy" class="w-full h-full object-contain ${safeCustom}" onerror="this.onerror=null; this.replaceWith(Object.assign(document.createElement('i'), { className: 'fa-solid fa-globe text-aquaDeep text-2xl' }));">`;
       }
       if (cleaned) {
         return `<i class="${escapeHtml(getSafeIconClass(cleaned))} ${safeCustom}"></i>`;
       }
       const autoFav = getFaviconUrl(siteUrl);
       if (autoFav) {
-        return `<img src="${escapeHtml(autoFav)}" alt="" loading="lazy" class="w-full h-full object-contain p-1 ${safeCustom}" onerror="this.onerror=null; this.replaceWith(Object.assign(document.createElement('i'), { className: 'fa-solid fa-link text-sky-500 text-2xl' }));">`;
+        return `<img src="${escapeHtml(autoFav)}" alt="" loading="lazy" class="w-full h-full object-contain p-1 ${safeCustom}" onerror="this.onerror=null; this.replaceWith(Object.assign(document.createElement('i'), { className: 'fa-solid fa-link text-aquaDeep text-2xl' }));">`;
       }
       return `<i class="fa-solid fa-link ${safeCustom}"></i>`;
     }
@@ -88,19 +88,19 @@
     function showToast(message, type = 'success') {
       const container = document.getElementById('toastContainer');
       const themes = {
-        success: { bg: 'bg-emerald-600', icon: 'fa-circle-check' },
-        info: { bg: 'bg-sky-600', icon: 'fa-circle-info' },
-        warning: { bg: 'bg-amber-500', icon: 'fa-triangle-exclamation' },
-        error: { bg: 'bg-rose-600', icon: 'fa-circle-exclamation' }
+        success: { bg: 'bg-aquaDeep', icon: 'fa-circle-check' },
+        info: { bg: 'bg-galaxy', icon: 'fa-circle-info' },
+        warning: { bg: 'bg-striking', icon: 'fa-triangle-exclamation' },
+        error: { bg: 'bg-vpink', icon: 'fa-circle-exclamation' }
       };
       const t = themes[type] || themes.info;
       const el = document.createElement('div');
-      el.className = 'pointer-events-auto glass-panel-strong rounded-2xl px-4 py-3 flex items-center gap-3 shadow-lg fade-in border border-white';
+      el.className = 'pointer-events-auto glass-panel-strong rounded-2xl px-4 py-3 flex items-center gap-3 shadow-lg fade-in border border-aqua/70';
       el.innerHTML = `
         <span class="w-8 h-8 rounded-xl ${t.bg} text-white flex items-center justify-center shrink-0">
           <i class="fa-solid ${t.icon}"></i>
         </span>
-        <span class="text-sm sm:text-base font-medium text-slate-800 flex-1">${escapeHtml(message)}</span>
+        <span class="text-sm sm:text-base font-medium text-galaxyDark flex-1">${escapeHtml(message)}</span>
       `;
       container.appendChild(el);
       setTimeout(() => {
@@ -365,10 +365,10 @@
       }
 
       const styles = {
-        info: { cls: 'bg-sky-100/85 border-sky-200 text-sky-950', icon: 'fa-solid fa-circle-info text-sky-600' },
-        success: { cls: 'bg-emerald-100/85 border-emerald-200 text-emerald-950', icon: 'fa-solid fa-circle-check text-emerald-600' },
-        warning: { cls: 'bg-amber-100/90 border-amber-200 text-amber-950', icon: 'fa-solid fa-triangle-exclamation text-amber-600' },
-        danger: { cls: 'bg-rose-100/90 border-rose-200 text-rose-950', icon: 'fa-solid fa-bullhorn text-rose-600' }
+        info: { cls: 'bg-aqua/35 border-aqua text-galaxyDark', icon: 'fa-solid fa-circle-info text-aquaDeep' },
+        success: { cls: 'bg-aqua/45 border-aquaDeep/40 text-galaxyDark', icon: 'fa-solid fa-circle-check text-aquaDeep' },
+        warning: { cls: 'bg-mauve/35 border-striking/40 text-galaxyDark', icon: 'fa-solid fa-triangle-exclamation text-striking' },
+        danger: { cls: 'bg-vpink/15 border-vpink/40 text-galaxyDark', icon: 'fa-solid fa-bullhorn text-vpink' }
       };
       const theme = styles[announcementType] || styles.info;
 
@@ -389,9 +389,9 @@
       const buildItem = (filterVal, icon, label, count) => {
         const isSelected = !STATE.isAdmin && STATE.activeCategory === filterVal;
         const activeCls = isSelected
-          ? 'bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-sm'
-          : 'text-slate-700 hover:bg-white/80 hover:text-sky-700';
-        const badgeCls = isSelected ? 'bg-white/25 text-white' : 'bg-sky-50 text-sky-700';
+          ? 'pill-aqua-active font-semibold'
+          : 'text-galaxyDark hover:bg-aqua/20 hover:text-galaxy';
+        const badgeCls = isSelected ? 'bg-galaxy/15 text-galaxyDark' : 'bg-aqua/25 text-aquaDeep';
         return `
           <button
             type="button"
@@ -411,7 +411,7 @@
       let html = buildItem('ALL', 'fa-solid fa-house', 'หน้าแรก (ทั้งหมด)', activeApps.length);
       html += buildItem('FAVORITES', 'fa-solid fa-star', 'รายการโปรด', STATE.favorites.length);
       html += buildItem('POPULAR', 'fa-solid fa-fire', 'ระบบยอดนิยม', Math.min(activeApps.length, 6));
-      html += '<div class="sidebar-section-title pt-3 pb-1 px-3 text-xs font-bold text-slate-400 uppercase tracking-wider">กลุ่มงาน</div>';
+      html += '<div class="sidebar-section-title pt-3 pb-1 px-3 text-xs font-bold text-troposphere uppercase tracking-wider">กลุ่มงาน</div>';
 
       STATE.categories.forEach((cat) => {
         html += buildItem(cat.name, cat.icon, cat.name, counts[cat.name] || 0);
@@ -424,7 +424,7 @@
     // --- Breadcrumbs ---
     function renderBreadcrumbs() {
       const list = document.getElementById('breadcrumbsList');
-      const items = ['<li><button type="button" data-nav-filter="ALL" class="hover:text-sky-700 flex items-center gap-1.5 font-medium"><i class="fa-solid fa-house text-sky-600"></i> หน้าแรก</button></li>'];
+      const items = ['<li><button type="button" data-nav-filter="ALL" class="hover:text-aquaDeep flex items-center gap-1.5 font-medium text-galaxy"><i class="fa-solid fa-house text-aquaDeep"></i> หน้าแรก</button></li>'];
 
       if (STATE.isAdmin) {
         const tabLabels = {
@@ -433,15 +433,15 @@
           settings: 'ประกาศและความปลอดภัย',
           logs: 'ประวัติการใช้งาน'
         };
-        items.push('<li class="text-slate-400"><i class="fa-solid fa-chevron-right text-xs"></i></li>');
-        items.push('<li class="font-medium text-slate-600">ผู้ดูแลระบบ</li>');
-        items.push('<li class="text-slate-400"><i class="fa-solid fa-chevron-right text-xs"></i></li>');
-        items.push(`<li class="font-bold text-sky-700">${escapeHtml(tabLabels[STATE.activeAdminTab] || 'จัดการระบบ')}</li>`);
+        items.push('<li class="text-cosmic"><i class="fa-solid fa-chevron-right text-xs"></i></li>');
+        items.push('<li class="font-medium text-troposphere">ผู้ดูแลระบบ</li>');
+        items.push('<li class="text-cosmic"><i class="fa-solid fa-chevron-right text-xs"></i></li>');
+        items.push(`<li class="font-bold text-aquaDeep">${escapeHtml(tabLabels[STATE.activeAdminTab] || 'จัดการระบบ')}</li>`);
       } else if (STATE.activeCategory !== 'ALL') {
         const labelMap = { FAVORITES: 'รายการโปรดของฉัน', POPULAR: 'ระบบยอดนิยม' };
         const currentLabel = labelMap[STATE.activeCategory] || STATE.activeCategory;
-        items.push('<li class="text-slate-400"><i class="fa-solid fa-chevron-right text-xs"></i></li>');
-        items.push(`<li class="font-bold text-sky-700">${escapeHtml(currentLabel)}</li>`);
+        items.push('<li class="text-cosmic"><i class="fa-solid fa-chevron-right text-xs"></i></li>');
+        items.push(`<li class="font-bold text-aquaDeep">${escapeHtml(currentLabel)}</li>`);
       }
 
       list.innerHTML = items.join('');
@@ -505,12 +505,12 @@
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 mb-0.5">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">#${idx + 1} ยอดนิยม</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${idx === 0 ? 'bg-vpink text-white' : 'bg-aqua/35 text-galaxyDark'}">#${idx + 1} ยอดนิยม</span>
               </div>
-              <h3 class="font-bold text-slate-800 text-base truncate group-hover:text-sky-700 transition">${escapeHtml(item.title)}</h3>
+              <h3 class="font-bold text-galaxyDark text-base truncate group-hover:text-aquaDeep transition">${escapeHtml(item.title)}</h3>
               <div class="flex items-center justify-between mt-1">
                 ${getPopularityRatingHtml(item.clicks, maxClicks)}
-                <span class="text-xs text-slate-500 font-medium">${(item.clicks || 0).toLocaleString()} คลิก</span>
+                <span class="text-xs text-troposphere font-medium">${(item.clicks || 0).toLocaleString()} คลิก</span>
               </div>
             </div>
           </a>
@@ -529,8 +529,8 @@
 
       const pillClass = (isActive) =>
         isActive
-          ? 'bg-gradient-to-r from-blue-600 to-emerald-500 text-white shadow-sm'
-          : 'glass-panel text-slate-700 hover:bg-white hover:text-sky-700';
+          ? 'pill-aqua-active'
+          : 'glass-panel text-galaxyDark hover:bg-aqua/25 hover:text-galaxy';
 
       let html = `
         <button type="button" data-nav-filter="ALL" class="shrink-0 px-4 py-2 rounded-full text-sm sm:text-base font-semibold transition flex items-center gap-2 ${pillClass(STATE.activeCategory === 'ALL')}">
@@ -573,7 +573,7 @@
         <article class="${sizeClass} glass-card group relative rounded-3xl flex flex-col min-h-[192px] overflow-hidden">
           <!-- Top Action Row: Badge + Copy & Favorite Icon Buttons -->
           <div class="flex items-center justify-between px-4 pt-3.5 pb-1 z-10">
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${isPopular ? 'bg-gradient-to-r from-blue-600 to-emerald-500 text-white' : 'bg-sky-100/80 text-sky-800'}">
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${isPopular ? 'bg-vpink text-white shadow-xs' : 'bg-aqua/30 text-galaxyDark'}">
               ${isPopular ? '<i class="fa-solid fa-fire mr-1"></i>ยอดนิยม' : escapeHtml(item.category)}
             </span>
             <div class="flex items-center gap-1">
@@ -583,7 +583,7 @@
                 data-url="${escapeHtml(safeUrl)}"
                 data-tooltip="คัดลอกลิงก์"
                 aria-label="คัดลอกลิงก์ ${escapeHtml(item.title)}"
-                class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-troposphere hover:text-aquaDeep hover:bg-aqua/20 transition"
               >
                 <i class="fa-regular fa-copy text-sm"></i>
               </button>
@@ -593,7 +593,7 @@
                 data-id="${escapeHtml(item.id)}"
                 data-tooltip="${isFav ? 'นำออกจากรายการโปรด' : 'ปักหมุดรายการโปรด'}"
                 aria-label="${isFav ? 'นำออกจากรายการโปรด' : 'เพิ่มในรายการโปรด'}"
-                class="w-8 h-8 rounded-full flex items-center justify-center transition ${isFav ? 'text-amber-400 bg-amber-50' : 'text-slate-400 hover:text-amber-400 hover:bg-amber-50/70'}"
+                class="w-8 h-8 rounded-full flex items-center justify-center transition ${isFav ? 'text-striking bg-mauve/25' : 'text-troposphere hover:text-striking hover:bg-mauve/20'}"
               >
                 <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-star text-sm"></i>
               </button>
@@ -613,10 +613,10 @@
               ${iconContent}
             </div>
             <div class="w-full">
-              <h3 class="font-bold text-slate-800 ${textClass} leading-snug group-hover:text-sky-700 transition-colors line-clamp-2">${escapeHtml(item.title)}</h3>
+              <h3 class="font-bold text-galaxyDark ${textClass} leading-snug group-hover:text-aquaDeep transition-colors line-clamp-2">${escapeHtml(item.title)}</h3>
               ${descHtml}
             </div>
-            <div class="mt-auto pt-1 flex items-center gap-2 text-xs text-slate-500">
+            <div class="mt-auto pt-1 flex items-center gap-2 text-xs text-troposphere">
               ${getPopularityRatingHtml(item.clicks, maxClicks)}
               <span>• ${(item.clicks || 0).toLocaleString()} คลิก</span>
             </div>
@@ -651,7 +651,7 @@
       const activeApps = getFilteredActiveApps();
       const maxClicks = activeApps.reduce((m, a) => Math.max(m, a.clicks || 0), 1);
 
-      document.getElementById('totalActiveBadge').innerHTML = `<i class="fa-solid fa-layer-group mr-1 text-sky-600"></i> ${activeApps.length} ระบบงาน`;
+      document.getElementById('totalActiveBadge').innerHTML = `<i class="fa-solid fa-layer-group mr-1 text-aquaDeep"></i> ${activeApps.length} ระบบงาน`;
       renderBreadcrumbs();
       renderSidebarMenus();
       renderFeaturedCarousel(activeApps);
@@ -662,12 +662,12 @@
       if (activeApps.length === 0) {
         container.innerHTML = `
           <div class="glass-panel rounded-3xl text-center py-16 px-6 space-y-3">
-            <div class="w-16 h-16 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mx-auto text-2xl">
+            <div class="w-16 h-16 rounded-2xl bg-aqua/30 text-aquaDeep flex items-center justify-center mx-auto text-2xl">
               <i class="fa-solid fa-magnifying-glass"></i>
             </div>
-            <h3 class="text-lg font-bold text-slate-800">ไม่พบระบบงานที่ค้นหา</h3>
-            <p class="text-sm sm:text-base text-slate-500">ลองใช้คำค้นหาอื่น หรือกดล้างตัวกรองเพื่อดูระบบงานทั้งหมด</p>
-            <button type="button" data-nav-filter="ALL" class="mt-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-semibold text-sm shadow-sm">
+            <h3 class="text-lg font-bold text-galaxyDark">ไม่พบระบบงานที่ค้นหา</h3>
+            <p class="text-sm sm:text-base text-troposphere">ลองใช้คำค้นหาอื่น หรือกดล้างตัวกรองเพื่อดูระบบงานทั้งหมด</p>
+            <button type="button" data-nav-filter="ALL" class="mt-2 px-5 py-2.5 rounded-full btn-aqua-primary font-semibold text-sm">
               แสดงระบบงานทั้งหมด
             </button>
           </div>
@@ -680,9 +680,9 @@
         const favCount = activeApps.filter((a) => STATE.favorites.includes(String(a.id))).length;
         container.innerHTML = favCount === 0
           ? `<div class="glass-panel rounded-3xl text-center py-14 px-6 space-y-2">
-               <i class="fa-regular fa-star text-4xl text-amber-400"></i>
-               <h3 class="text-lg font-bold text-slate-800">ยังไม่มีรายการโปรด</h3>
-               <p class="text-sm sm:text-base text-slate-500">กดปุ่มรูปดาวบนการ์ดระบบงานที่ใช้งานประจำ เพื่อปักหมุดไว้ที่นี่</p>
+               <i class="fa-regular fa-star text-4xl text-striking"></i>
+               <h3 class="text-lg font-bold text-galaxyDark">ยังไม่มีรายการโปรด</h3>
+               <p class="text-sm sm:text-base text-troposphere">กดปุ่มรูปดาวบนการ์ดระบบงานที่ใช้งานประจำ เพื่อปักหมุดไว้ที่นี่</p>
              </div>`
           : '';
         return;
@@ -693,8 +693,8 @@
         const topList = [...activeApps].sort((a, b) => b.clicks - a.clicks).slice(0, 8);
         container.innerHTML = `
           <section class="fade-in space-y-4">
-            <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-rose-500 text-white flex items-center justify-center"><i class="fa-solid fa-fire"></i></span>
+            <h2 class="text-lg sm:text-xl font-bold text-galaxyDark flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-vpink to-striking text-white flex items-center justify-center"><i class="fa-solid fa-fire"></i></span>
               ระบบงานยอดนิยมสูงสุด
             </h2>
             <div class="bento-grid">
@@ -719,12 +719,12 @@
 
         html += `
           <section class="fade-in space-y-4">
-            <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-white/85 border border-white text-sky-600 flex items-center justify-center shadow-xs">
+            <h2 class="text-lg sm:text-xl font-bold text-galaxyDark flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-aqua/30 border border-aqua/60 text-aquaDeep flex items-center justify-center shadow-xs">
                 <i class="${escapeHtml(getSafeIconClass(cat.icon))}"></i>
               </span>
               <span>${escapeHtml(cat.name)}</span>
-              <span class="text-xs sm:text-sm glass-panel text-sky-800 px-3 py-0.5 rounded-full font-semibold">${groupItems.length} ระบบ</span>
+              <span class="text-xs sm:text-sm glass-panel text-galaxy px-3 py-0.5 rounded-full font-semibold">${groupItems.length} ระบบ</span>
             </h2>
             <div class="bento-grid">
               ${groupItems.map((item, idx) => {
@@ -773,14 +773,14 @@
             const pct = Math.round(((app.clicks || 0) / maxClicks) * 100);
             return `
               <div class="flex items-center gap-3 text-sm sm:text-base">
-                <span class="w-7 text-xs font-bold text-sky-700 bg-sky-100 rounded-lg py-1 text-center">#${i + 1}</span>
+                <span class="w-7 text-xs font-bold text-galaxyDark bg-aqua/35 rounded-lg py-1 text-center">#${i + 1}</span>
                 <div class="flex-1 min-w-0">
                   <div class="flex justify-between text-sm mb-1">
-                    <span class="font-semibold text-slate-800 truncate">${escapeHtml(app.title)}</span>
-                    <span class="font-bold text-sky-700 shrink-0 ml-2">${(app.clicks || 0).toLocaleString()} คลิก</span>
+                    <span class="font-semibold text-galaxyDark truncate">${escapeHtml(app.title)}</span>
+                    <span class="font-bold text-aquaDeep shrink-0 ml-2">${(app.clicks || 0).toLocaleString()} คลิก</span>
                   </div>
-                  <div class="w-full h-2 bg-slate-200/70 rounded-full overflow-hidden">
-                    <div class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full" style="width: ${pct}%"></div>
+                  <div class="w-full h-2 bg-cosmic/30 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-galaxy via-striking to-aqua rounded-full" style="width: ${pct}%"></div>
                   </div>
                 </div>
               </div>
@@ -946,13 +946,9 @@
       });
       document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
         const active = btn.dataset.adminTab === tabName;
-        btn.classList.toggle('bg-gradient-to-r', active);
-        btn.classList.toggle('from-blue-600', active);
-        btn.classList.toggle('to-sky-500', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('shadow-xs', active);
-        btn.classList.toggle('text-slate-700', !active);
-        btn.classList.toggle('hover:bg-white/70', !active);
+        btn.classList.toggle('pill-aqua-active', active);
+        btn.classList.toggle('text-galaxy', !active);
+        btn.classList.toggle('hover:bg-white/75', !active);
       });
       renderBreadcrumbs();
       if (tabName === 'logs') loadAdminLogs();
@@ -1093,7 +1089,7 @@
         showCancelButton: true,
         confirmButtonText: 'เข้าสู่ระบบ',
         cancelButtonText: 'ยกเลิก',
-        confirmButtonColor: '#0284c7',
+        confirmButtonColor: '#2A4B7C',
         preConfirm: () => {
           const u = document.getElementById('swal-user').value.trim();
           const p = document.getElementById('swal-pass').value;

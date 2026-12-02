@@ -1,14 +1,24 @@
 <style>
   :root {
-    --glass-bg: rgba(255, 255, 255, 0.68);
-    --glass-bg-strong: rgba(255, 255, 255, 0.84);
-    --glass-border: rgba(255, 255, 255, 0.85);
-    --glass-shadow: 0 10px 30px rgba(14, 116, 144, 0.09);
-    --glass-shadow-hover: 0 16px 38px rgba(37, 99, 235, 0.16);
-    --pula-blue: #2563eb;
-    --pula-sky: #0ea5e9;
-    --pula-mint: #10b981;
-    --pula-mint-bright: #34d399;
+    /* PANTONE Cosmic Aqua Splash Palette */
+    --aqua-splash: #85CED1;
+    --aqua-vivid: #56BFC4;
+    --aqua-deep: #1E7E84;
+    --galaxy-blue: #2A4B7C;
+    --galaxy-dark: #1B3358;
+    --cosmic-sky: #A9AEC8;
+    --troposphere: #74859E;
+    --moonscape: #6A5A63;
+    --striking-purple: #8E4B85;
+    --moonlite-mauve: #CE91B4;
+    --virtual-pink: #C81D4E;
+
+    /* Frosted Glass Tokens */
+    --glass-bg: rgba(255, 255, 255, 0.70);
+    --glass-bg-strong: rgba(255, 255, 255, 0.86);
+    --glass-border: rgba(255, 255, 255, 0.88);
+    --glass-shadow: 0 10px 30px rgba(42, 75, 124, 0.09);
+    --glass-shadow-hover: 0 18px 38px rgba(42, 75, 124, 0.16), 0 0 0 1.5px rgba(133, 206, 209, 0.85);
     --sidebar-width: 268px;
     --sidebar-collapsed-width: 82px;
   }
@@ -28,42 +38,52 @@
     font-family: 'Anuphan', sans-serif !important;
   }
 
-  /* พื้นหลัง Glassmorphism โทนฟ้า-เขียวมินต์ตามภาพต้นแบบ */
+  /* พื้นหลัง Misted Cosmos ที่สว่าง อ่านสบายตา เน้นประกาย Aqua Splash */
   .glass-canvas {
-    background: linear-gradient(145deg, #d4f1ff 0%, #e4faf4 48%, #dcf2ff 100%);
+    background: linear-gradient(
+      142deg,
+      #e2f5f6 0%,
+      #edf0fa 42%,
+      #f3eaf4 76%,
+      #e4f6f7 100%
+    );
     min-height: 100vh;
     position: relative;
     overflow-x: hidden;
+    color: var(--galaxy-dark);
   }
 
+  /* Ambient Cosmic Orbs (Aqua Splash + Striking Purple + Galaxy Blue + Moonlite Mauve) */
   .ambient-orb {
     position: fixed;
     border-radius: 9999px;
-    filter: blur(72px);
-    opacity: 0.42;
+    filter: blur(78px);
+    opacity: 0.45;
     pointer-events: none;
     z-index: 0;
   }
   .ambient-orb-1 {
-    width: 420px;
-    height: 420px;
-    top: -120px;
-    left: -100px;
-    background: radial-gradient(circle, #38bdf8 0%, #2563eb 70%, transparent 100%);
+    width: 460px;
+    height: 460px;
+    top: -130px;
+    left: -110px;
+    background: radial-gradient(circle, var(--aqua-splash) 0%, #56BFC4 55%, transparent 100%);
   }
   .ambient-orb-2 {
-    width: 380px;
-    height: 380px;
-    top: 18%;
-    right: -120px;
-    background: radial-gradient(circle, #34d399 0%, #10b981 70%, transparent 100%);
+    width: 400px;
+    height: 400px;
+    top: 14%;
+    right: -130px;
+    background: radial-gradient(circle, var(--moonlite-mauve) 0%, var(--striking-purple) 62%, transparent 100%);
+    opacity: 0.30;
   }
   .ambient-orb-3 {
-    width: 360px;
-    height: 360px;
-    bottom: -120px;
-    left: 28%;
-    background: radial-gradient(circle, #60a5fa 0%, #2dd4bf 70%, transparent 100%);
+    width: 420px;
+    height: 420px;
+    bottom: -140px;
+    left: 24%;
+    background: radial-gradient(circle, var(--aqua-splash) 0%, var(--cosmic-sky) 55%, var(--galaxy-blue) 100%);
+    opacity: 0.34;
   }
 
   /* ผิวกระจกฝ้า (Glass Panels & Cards) */
@@ -78,62 +98,128 @@
     background: var(--glass-bg-strong);
     backdrop-filter: blur(22px);
     -webkit-backdrop-filter: blur(22px);
-    border: 1px solid rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.94);
     box-shadow: var(--glass-shadow);
   }
   .glass-card {
-    background: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.74);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 8px 24px rgba(14, 116, 144, 0.08);
-    transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 24px rgba(42, 75, 124, 0.08);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
   }
   .glass-card:hover {
-    background: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.92);
+    border-color: var(--aqua-splash);
     transform: translateY(-3px);
     box-shadow: var(--glass-shadow-hover);
   }
 
-  /* Hero Gradient Card ตามภาพต้นแบบ */
+  /* Hero Cosmic Banner: "An Aqueous Shooting Star in the Cosmos" */
   .hero-glass-banner {
-    background: linear-gradient(125deg, #2563eb 0%, #0ea5e9 50%, #34d399 100%);
+    background: linear-gradient(
+      125deg,
+      #1f3a63 0%,
+      #2A4B7C 30%,
+      #6b487d 60%,
+      #42a9b0 84%,
+      #85CED1 100%
+    );
     position: relative;
     overflow: hidden;
-    box-shadow: 0 18px 40px rgba(37, 99, 235, 0.22);
+    box-shadow: 0 20px 44px rgba(42, 75, 124, 0.26);
   }
+  /* ละอองดาว (Space Particles) */
   .hero-glass-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(2px 2px at 14% 26%, rgba(255, 255, 255, 0.85), transparent),
+      radial-gradient(1.5px 1.5px at 32% 68%, rgba(133, 206, 209, 0.9), transparent),
+      radial-gradient(2px 2px at 54% 18%, rgba(255, 255, 255, 0.8), transparent),
+      radial-gradient(1.5px 1.5px at 72% 44%, rgba(206, 145, 180, 0.85), transparent),
+      radial-gradient(2.5px 2.5px at 88% 22%, rgba(255, 255, 255, 0.95), transparent),
+      radial-gradient(1.5px 1.5px at 64% 82%, rgba(133, 206, 209, 0.85), transparent),
+      radial-gradient(2px 2px at 22% 84%, rgba(169, 174, 200, 0.8), transparent);
+    pointer-events: none;
+  }
+  /* วงแสงเนบิวลาและพระจันทร์สีฟ้า */
+  .hero-glass-banner::after {
     content: '';
     position: absolute;
     width: 320px;
     height: 320px;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.16);
+    background: radial-gradient(circle, rgba(133, 206, 209, 0.48) 0%, rgba(133, 206, 209, 0) 70%);
     top: -110px;
-    right: -60px;
+    right: -70px;
     pointer-events: none;
   }
-  .hero-glass-banner::after {
-    content: '';
+
+  /* ดาวตกสี Aqua Splash (Aqueous Shooting Star) */
+  .shooting-star {
     position: absolute;
-    width: 240px;
-    height: 240px;
+    top: 18%;
+    left: -120px;
+    width: 150px;
+    height: 2.5px;
     border-radius: 9999px;
-    background: rgba(52, 211, 153, 0.28);
-    bottom: -100px;
-    left: -40px;
+    background: linear-gradient(90deg, rgba(133, 206, 209, 0) 0%, var(--aqua-splash) 65%, #ffffff 100%);
+    box-shadow: 0 0 12px rgba(133, 206, 209, 0.95);
+    transform: rotate(-16deg);
+    opacity: 0;
     pointer-events: none;
+    animation: aquaShootingStar 7.5s ease-in-out infinite;
   }
+  .shooting-star-2 {
+    top: 62%;
+    width: 110px;
+    animation-delay: 3.8s;
+    animation-duration: 9s;
+  }
+  @keyframes aquaShootingStar {
+    0% { transform: translate3d(0, 0, 0) rotate(-14deg); opacity: 0; }
+    6% { opacity: 0.95; }
+    24% { transform: translate3d(920px, -210px, 0) rotate(-14deg); opacity: 0; }
+    100% { transform: translate3d(920px, -210px, 0) rotate(-14deg); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shooting-star { animation: none; display: none; }
+  }
+
   .hero-tile {
-    background: rgba(255, 255, 255, 0.22);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.42);
-    transition: background-color 0.2s ease, transform 0.2s ease;
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(133, 206, 209, 0.55);
+    transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
   }
   .hero-tile:hover {
-    background: rgba(255, 255, 255, 0.34);
+    background: rgba(133, 206, 209, 0.30);
+    border-color: rgba(255, 255, 255, 0.85);
     transform: translateY(-2px);
+  }
+
+  /* ปุ่มหลัก Aqua Splash -> Galaxy Blue */
+  .btn-aqua-primary {
+    background: linear-gradient(120deg, var(--galaxy-blue) 0%, var(--aqua-deep) 58%, var(--aqua-vivid) 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(42, 75, 124, 0.22);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  }
+  .btn-aqua-primary:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(30, 126, 132, 0.28);
+  }
+
+  .pill-aqua-active {
+    background: linear-gradient(120deg, var(--aqua-splash) 0%, #63c3c8 100%);
+    color: var(--galaxy-dark);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 6px 16px rgba(86, 191, 196, 0.32);
   }
 
   /* Collapsible Desktop Sidebar (ย่อ / ยุบ / ขยาย) */
@@ -167,9 +253,9 @@
 
   /* Scrollbars */
   ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.35); }
-  ::-webkit-scrollbar-thumb { background: rgba(14, 165, 233, 0.35); border-radius: 9999px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(37, 99, 235, 0.5); }
+  ::-webkit-scrollbar-track { background: rgba(169, 174, 200, 0.18); }
+  ::-webkit-scrollbar-thumb { background: rgba(133, 206, 209, 0.72); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--aqua-deep); }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -211,10 +297,10 @@
   }
   .carousel-slide {
     scroll-snap-align: start;
-    flex: 0 0 260px;
+    flex: 0 0 264px;
   }
   @media (min-width: 640px) {
-    .carousel-slide { flex: 0 0 290px; }
+    .carousel-slide { flex: 0 0 296px; }
   }
 
   /* Top Loading Progress Indicator */
@@ -222,10 +308,10 @@
     position: fixed;
     top: 0;
     left: 0;
-    height: 3px;
+    height: 3.5px;
     width: 100%;
     z-index: 70;
-    background: linear-gradient(90deg, #2563eb, #0ea5e9, #34d399);
+    background: linear-gradient(90deg, var(--galaxy-blue), var(--striking-purple), var(--aqua-splash), var(--virtual-pink));
     transform-origin: left;
     transition: opacity 0.25s ease;
   }
@@ -247,7 +333,7 @@
 
   /* Skeleton Shimmer */
   .skeleton-box {
-    background: linear-gradient(90deg, rgba(255,255,255,0.45) 25%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0.45) 75%);
+    background: linear-gradient(90deg, rgba(169,174,200,0.25) 25%, rgba(133,206,209,0.45) 50%, rgba(169,174,200,0.25) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.4s infinite;
   }
@@ -256,7 +342,7 @@
     100% { background-position: -200% 0; }
   }
 
-  /* Tooltip (CSS-only lightweight on icon buttons) */
+  /* Tooltip */
   [data-tooltip] {
     position: relative;
   }
@@ -266,11 +352,11 @@
     bottom: calc(100% + 8px);
     left: 50%;
     transform: translateX(-50%) translateY(4px);
-    background: rgba(15, 23, 42, 0.9);
+    background: rgba(27, 51, 88, 0.94);
     color: #fff;
     font-size: 0.75rem;
     font-weight: 500;
-    padding: 0.3rem 0.6rem;
+    padding: 0.32rem 0.65rem;
     border-radius: 0.5rem;
     white-space: nowrap;
     opacity: 0;
@@ -284,17 +370,17 @@
     transform: translateX(-50%) translateY(0);
   }
 
-  /* Native Popover Menu (Progressive Enhancement with @supports) */
+  /* Native Popover Menu */
   [popover].glass-popover {
-    border: 1px solid rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(133, 206, 209, 0.75);
     border-radius: 1rem;
     padding: 0.75rem;
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    box-shadow: 0 18px 40px rgba(14, 116, 144, 0.18);
-    min-width: 240px;
-    color: #0f172a;
+    box-shadow: 0 18px 40px rgba(42, 75, 124, 0.18);
+    min-width: 245px;
+    color: var(--galaxy-dark);
   }
   @supports (position-area: block-end) {
     [popover].glass-popover {
@@ -305,7 +391,7 @@
     }
   }
 
-  /* Native Modal Dialogs (App, Category, Lightbox) */
+  /* Native Modal Dialogs */
   dialog.pula-dialog {
     margin: auto;
     padding: 0;
@@ -321,7 +407,7 @@
     overscroll-behavior: contain;
   }
   dialog.pula-dialog::backdrop {
-    background-color: rgba(15, 23, 42, 0.5);
+    background-color: rgba(27, 51, 88, 0.54);
     backdrop-filter: blur(6px);
     overflow: hidden;
     overscroll-behavior: contain;
@@ -334,7 +420,7 @@
     to { opacity: 1; transform: scale(1) translateY(0); }
   }
 
-  /* Native Mobile Navigation Drawer (Scroll-Snap + Top-Layer Dialog) */
+  /* Native Mobile Navigation Drawer */
   .Drawer {
     --drawer-width: min(19.5rem, 84dvw, 100dvw - 24px);
     --drawer-backdrop: 0;
@@ -350,8 +436,8 @@
     overflow: visible;
   }
   .Drawer::backdrop {
-    background: #0f172a;
-    opacity: calc(var(--drawer-backdrop) * 0.45);
+    background: var(--galaxy-dark);
+    opacity: calc(var(--drawer-backdrop) * 0.48);
     backdrop-filter: blur(3px);
   }
   .Drawer-scroller {
@@ -375,10 +461,10 @@
     display: flex;
     flex-direction: column;
     height: 100svh;
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(22px);
     -webkit-backdrop-filter: blur(22px);
-    border-right: 1px solid rgba(255, 255, 255, 0.95);
+    border-right: 1px solid rgba(133, 206, 209, 0.7);
     overflow-y: auto;
     scroll-snap-align: start;
     scrollbar-width: none;
@@ -425,12 +511,12 @@
     transition: transform 0.2s ease;
   }
   .status-switch[aria-checked="true"] {
-    background: linear-gradient(90deg, #0ea5e9, #10b981);
+    background: linear-gradient(90deg, var(--aqua-deep), var(--aqua-splash));
   }
   .status-switch[aria-checked="true"] .status-switch-knob {
     transform: translateX(1.25rem);
   }
   .status-switch[aria-checked="false"] {
-    background-color: #cbd5e1;
+    background-color: var(--cosmic-sky);
   }
 </style>

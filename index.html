@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <base target="_top">
   <link rel="icon" type="image/png" sizes="16x16" href="https://img2.pic.in.th/favicon-16x1634921ca52ea578a9.png">
-  <meta name="msapplication-TileColor" content="#0ea5e9">
-  <meta name="theme-color" content="#0ea5e9">
+  <meta name="msapplication-TileColor" content="#85CED1">
+  <meta name="theme-color" content="#85CED1">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,9 +20,16 @@
         extend: {
           fontFamily: { sans: ['Anuphan', 'sans-serif'] },
           colors: {
-            primary: '#0284c7',
-            secondary: '#10b981',
-            deep: '#0f172a'
+            aqua: '#85CED1',
+            aquaDeep: '#1E7E84',
+            galaxy: '#2A4B7C',
+            galaxyDark: '#1B3358',
+            cosmic: '#A9AEC8',
+            troposphere: '#74859E',
+            moonscape: '#6A5A63',
+            striking: '#8E4B85',
+            mauve: '#CE91B4',
+            vpink: '#C81D4E'
           }
         }
       }
@@ -31,9 +38,9 @@
 
   <?!= include('style'); ?>
 </head>
-<body class="glass-canvas text-slate-800 antialiased flex flex-col">
+<body class="glass-canvas text-galaxyDark antialiased flex flex-col">
 
-  <!-- Ambient Flowing Gradient Orbs (ตามภาพต้นแบบ Glassmorphism) -->
+  <!-- Ambient Cosmic Gradient Orbs (Aqua Splash + Nebula Purple + Galaxy Blue) -->
   <div class="ambient-orb ambient-orb-1" aria-hidden="true"></div>
   <div class="ambient-orb ambient-orb-2" aria-hidden="true"></div>
   <div class="ambient-orb ambient-orb-3" aria-hidden="true"></div>
@@ -44,9 +51,9 @@
   <!-- Spinner Overlay -->
   <div id="loadingOverlay" class="fixed inset-0 bg-white/75 backdrop-blur-md z-50 hidden flex flex-col items-center justify-center">
     <div class="w-16 h-16 rounded-2xl glass-panel-strong flex items-center justify-center">
-      <div class="animate-spin rounded-full h-10 w-10 border-4 border-sky-200 border-t-sky-600"></div>
+      <div class="animate-spin rounded-full h-10 w-10 border-4 border-aqua/40 border-t-galaxy"></div>
     </div>
-    <p id="loadingText" class="mt-4 text-sky-800 font-semibold text-base">กำลังประมวลผล...</p>
+    <p id="loadingText" class="mt-4 text-galaxy font-semibold text-base">กำลังประมวลผล...</p>
   </div>
 
   <!-- Toast Container -->
@@ -56,15 +63,15 @@
   <dialog class="Drawer" id="mobileDrawer" aria-label="เมนูนำทางหลัก">
     <div class="Drawer-scroller">
       <nav class="Drawer-sheet p-5">
-        <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-200/70">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-cosmic/40">
           <div class="flex items-center gap-3">
             <img src="https://img2.pic.in.th/pic/3-e709c7a2bce14f31.png" alt="PULA Logo" class="h-10 w-auto object-contain" onerror="this.style.display='none'">
             <div>
-              <p class="font-bold text-slate-900 text-base leading-tight">PULA Portal</p>
-              <p class="text-xs text-slate-500">เมนูระบบงาน</p>
+              <p class="font-bold text-galaxyDark text-base leading-tight">PULA Portal</p>
+              <p class="text-xs text-troposphere">เมนูระบบงาน</p>
             </div>
           </div>
-          <button type="button" id="btnCloseDrawer" autofocus aria-label="ปิดเมนู" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 flex items-center justify-center transition">
+          <button type="button" id="btnCloseDrawer" autofocus aria-label="ปิดเมนู" class="w-10 h-10 rounded-full bg-cosmic/20 hover:bg-vpink/15 text-galaxy hover:text-vpink flex items-center justify-center transition">
             <i class="fa-solid fa-xmark text-lg"></i>
           </button>
         </div>
@@ -87,7 +94,7 @@
   </div>
 
   <!-- Sticky Glass Topbar -->
-  <header class="glass-panel-strong sticky top-0 z-30 border-b border-white/80">
+  <header class="glass-panel-strong sticky top-0 z-30 border-b border-aqua/40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-3">
       <!-- Left: Hamburger / Sidebar Controls + Brand Logo -->
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -98,7 +105,7 @@
           aria-label="เปิดเมนูนำทาง"
           aria-expanded="false"
           aria-controls="mobileDrawer"
-          class="lg:hidden w-11 h-11 rounded-xl bg-white/80 hover:bg-white border border-slate-200/80 text-slate-700 flex items-center justify-center shadow-xs transition shrink-0"
+          class="lg:hidden w-11 h-11 rounded-xl bg-white/85 hover:bg-aqua/25 border border-cosmic/40 text-galaxy flex items-center justify-center shadow-xs transition shrink-0"
         >
           <i class="fa-solid fa-bars text-lg"></i>
         </button>
@@ -109,13 +116,13 @@
           id="btnToggleSidebarHide"
           data-tooltip="ซ่อน/แสดงแถบเมนูข้าง"
           aria-label="ซ่อนหรือแสดงแถบเมนูข้าง"
-          class="hidden lg:flex w-10 h-10 rounded-xl bg-white/75 hover:bg-white border border-slate-200/70 text-slate-600 hover:text-sky-600 items-center justify-center transition shrink-0"
+          class="hidden lg:flex w-10 h-10 rounded-xl bg-white/80 hover:bg-aqua/25 border border-cosmic/40 text-galaxy hover:text-aquaDeep items-center justify-center transition shrink-0"
         >
           <i class="fa-solid fa-bars-staggered"></i>
         </button>
 
         <!-- School Logo (คลิกดูภาพขยาย Lightbox ได้) -->
-        <button type="button" id="btnLogoLightbox" class="shrink-0 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400" title="คลิกเพื่อดูโลโก้ขนาดใหญ่">
+        <button type="button" id="btnLogoLightbox" class="shrink-0 rounded-xl focus:outline-none focus:ring-2 focus:ring-aqua" title="คลิกเพื่อดูโลโก้ขนาดใหญ่">
           <img
             id="brandLogoImg"
             src="https://img2.pic.in.th/pic/3-e709c7a2bce14f31.png"
@@ -123,26 +130,26 @@
             class="brand-logo"
             onerror="this.classList.add('hidden'); document.getElementById('brandLogoFallback').classList.remove('hidden');"
           >
-          <div id="brandLogoFallback" class="hidden w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 text-white flex items-center justify-center font-bold text-base shadow-xs">
+          <div id="brandLogoFallback" class="hidden w-11 h-11 rounded-xl bg-gradient-to-br from-galaxy to-aqua text-white flex items-center justify-center font-bold text-base shadow-xs">
             PL
           </div>
         </button>
 
         <div class="min-w-0">
-          <h1 class="font-bold text-lg sm:text-xl text-slate-900 leading-tight truncate">PULA Portal</h1>
-          <p class="text-xs sm:text-sm text-slate-600 font-medium truncate">โรงเรียนบ้านปูลาเจ๊ะมูดอ สพป.นราธิวาส เขต 2</p>
+          <h1 class="font-bold text-lg sm:text-xl text-galaxyDark leading-tight truncate">PULA Portal</h1>
+          <p class="text-xs sm:text-sm text-troposphere font-medium truncate">โรงเรียนบ้านปูลาเจ๊ะมูดอ สพป.นราธิวาส เขต 2</p>
         </div>
       </div>
 
       <!-- Right: Icon Buttons + Popover Menu + Admin Avatar Button -->
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Font Size Comfort Toggle (สำหรับผู้ใช้ 20-60 ปี) -->
+        <!-- Font Size Comfort Toggle -->
         <button
           type="button"
           id="btnToggleFontSize"
           data-tooltip="ปรับขนาดตัวอักษร (ปกติ/ใหญ่)"
           aria-label="ปรับขนาดตัวอักษร"
-          class="w-10 h-10 rounded-xl bg-white/75 hover:bg-white border border-slate-200/70 text-slate-600 hover:text-sky-600 flex items-center justify-center transition font-bold text-sm"
+          class="w-10 h-10 rounded-xl bg-white/80 hover:bg-aqua/25 border border-cosmic/40 text-galaxy hover:text-aquaDeep flex items-center justify-center transition font-bold text-sm"
         >
           ก+
         </button>
@@ -153,7 +160,7 @@
           id="btnRefreshData"
           data-tooltip="รีเฟรชข้อมูลล่าสุด"
           aria-label="รีเฟรชข้อมูลล่าสุด"
-          class="w-10 h-10 rounded-xl bg-white/75 hover:bg-white border border-slate-200/70 text-slate-600 hover:text-sky-600 flex items-center justify-center transition"
+          class="w-10 h-10 rounded-xl bg-white/80 hover:bg-aqua/25 border border-cosmic/40 text-galaxy hover:text-aquaDeep flex items-center justify-center transition"
         >
           <i class="fa-solid fa-rotate-right"></i>
         </button>
@@ -164,26 +171,26 @@
           popovertarget="quickMenuPopover"
           data-tooltip="เครื่องมือด่วน"
           aria-label="เครื่องมือด่วน"
-          class="w-10 h-10 rounded-xl bg-white/75 hover:bg-white border border-slate-200/70 text-slate-600 hover:text-sky-600 flex items-center justify-center transition"
+          class="w-10 h-10 rounded-xl bg-white/80 hover:bg-aqua/25 border border-cosmic/40 text-galaxy hover:text-aquaDeep flex items-center justify-center transition"
         >
           <i class="fa-solid fa-ellipsis-vertical"></i>
         </button>
 
-        <!-- Native Popover Panel (button-revealing-a-button-group) -->
+        <!-- Native Popover Panel -->
         <div id="quickMenuPopover" popover="auto" class="glass-popover space-y-1.5">
-          <p class="text-xs font-semibold text-slate-400 px-2.5 pt-1 uppercase">เครื่องมือช่วยเหลือ</p>
-          <button type="button" data-quick-action="font-normal" class="w-full text-left px-3 py-2 rounded-lg hover:bg-sky-50 text-sm font-medium text-slate-700 flex items-center gap-2.5">
-            <i class="fa-solid fa-font text-sky-600 w-4"></i> ตัวอักษรขนาดมาตรฐาน
+          <p class="text-xs font-semibold text-troposphere px-2.5 pt-1 uppercase">เครื่องมือช่วยเหลือ</p>
+          <button type="button" data-quick-action="font-normal" class="w-full text-left px-3 py-2 rounded-lg hover:bg-aqua/20 text-sm font-medium text-galaxyDark flex items-center gap-2.5">
+            <i class="fa-solid fa-font text-aquaDeep w-4"></i> ตัวอักษรขนาดมาตรฐาน
           </button>
-          <button type="button" data-quick-action="font-large" class="w-full text-left px-3 py-2 rounded-lg hover:bg-sky-50 text-sm font-medium text-slate-700 flex items-center gap-2.5">
-            <i class="fa-solid fa-magnifying-glass-plus text-emerald-600 w-4"></i> ตัวอักษรขนาดใหญ่ (อ่านง่าย)
+          <button type="button" data-quick-action="font-large" class="w-full text-left px-3 py-2 rounded-lg hover:bg-aqua/20 text-sm font-medium text-galaxyDark flex items-center gap-2.5">
+            <i class="fa-solid fa-magnifying-glass-plus text-striking w-4"></i> ตัวอักษรขนาดใหญ่ (อ่านง่าย)
           </button>
-          <button type="button" data-quick-action="clear-favs" class="w-full text-left px-3 py-2 rounded-lg hover:bg-rose-50 text-sm font-medium text-rose-600 flex items-center gap-2.5">
-            <i class="fa-regular fa-star text-rose-500 w-4"></i> ล้างรายการโปรดทั้งหมด
+          <button type="button" data-quick-action="clear-favs" class="w-full text-left px-3 py-2 rounded-lg hover:bg-vpink/10 text-sm font-medium text-vpink flex items-center gap-2.5">
+            <i class="fa-regular fa-star text-vpink w-4"></i> ล้างรายการโปรดทั้งหมด
           </button>
-          <div class="border-t border-slate-200/80 my-1"></div>
-          <a href="https://www.facebook.com/hamdeen.kasumoh" target="_blank" rel="noopener noreferrer" class="w-full text-left px-3 py-2 rounded-lg hover:bg-blue-50 text-sm font-medium text-blue-700 flex items-center gap-2.5">
-            <i class="fa-brands fa-facebook text-blue-600 w-4"></i> ติดต่อผู้พัฒนา
+          <div class="border-t border-cosmic/40 my-1"></div>
+          <a href="https://www.facebook.com/hamdeen.kasumoh" target="_blank" rel="noopener noreferrer" class="w-full text-left px-3 py-2 rounded-lg hover:bg-galaxy/10 text-sm font-medium text-galaxy flex items-center gap-2.5">
+            <i class="fa-brands fa-facebook text-galaxy w-4"></i> ติดต่อผู้พัฒนา
           </a>
         </div>
 
@@ -191,9 +198,9 @@
         <button
           type="button"
           id="btnLogin"
-          class="min-h-[42px] pl-2 pr-3.5 py-1.5 rounded-full bg-white/85 hover:bg-white border border-slate-200/80 text-slate-700 hover:text-sky-700 transition flex items-center gap-2.5 shadow-xs font-semibold text-sm"
+          class="min-h-[42px] pl-2 pr-3.5 py-1.5 rounded-full bg-white/85 hover:bg-aqua/25 border border-aqua/70 text-galaxyDark hover:text-galaxy transition flex items-center gap-2.5 shadow-xs font-semibold text-sm"
         >
-          <span id="adminAvatar" class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 text-white flex items-center justify-center text-xs font-bold">
+          <span id="adminAvatar" class="w-7 h-7 rounded-full bg-gradient-to-br from-galaxy via-striking to-aqua text-white flex items-center justify-center text-xs font-bold">
             <i class="fa-solid fa-user-shield"></i>
           </span>
           <span id="loginText" class="hidden sm:inline">Admin</span>
@@ -207,14 +214,14 @@
 
     <!-- Collapsible Desktop Sidebar (ย่อ / ยุบ / ขยาย) -->
     <aside id="desktopSidebar" aria-label="เมนูกลุ่มงาน" class="hidden lg:flex flex-col glass-panel rounded-3xl p-3.5 sticky top-24 shrink-0 max-h-[calc(100vh-7.5rem)] overflow-y-auto no-scrollbar">
-      <div class="flex items-center justify-between px-2 pb-3 mb-2 border-b border-slate-200/60">
-        <span class="sidebar-section-title text-xs font-bold text-slate-500 uppercase tracking-wider">เมนูนำทาง</span>
+      <div class="flex items-center justify-between px-2 pb-3 mb-2 border-b border-cosmic/40">
+        <span class="sidebar-section-title text-xs font-bold text-troposphere uppercase tracking-wider">เมนูนำทาง</span>
         <button
           type="button"
           id="btnCollapseSidebar"
           data-tooltip="ย่อ/ขยายแถบเมนู"
           aria-label="ย่อหรือขยายแถบเมนู"
-          class="w-8 h-8 rounded-lg hover:bg-white/80 text-slate-500 hover:text-sky-600 flex items-center justify-center transition"
+          class="w-8 h-8 rounded-lg hover:bg-aqua/25 text-troposphere hover:text-aquaDeep flex items-center justify-center transition"
         >
           <i id="collapseSidebarIcon" class="fa-solid fa-angles-left"></i>
         </button>
@@ -227,28 +234,31 @@
 
       <!-- Breadcrumbs -->
       <nav aria-label="Breadcrumb" class="flex items-center justify-between flex-wrap gap-2">
-        <ol id="breadcrumbsList" class="inline-flex items-center gap-2 text-sm text-slate-600 glass-panel px-4 py-2 rounded-full">
-          <li><i class="fa-solid fa-house text-sky-600"></i></li>
-          <li class="font-semibold text-slate-800">หน้าแรก</li>
+        <ol id="breadcrumbsList" class="inline-flex items-center gap-2 text-sm text-troposphere glass-panel px-4 py-2 rounded-full">
+          <li><i class="fa-solid fa-house text-aquaDeep"></i></li>
+          <li class="font-semibold text-galaxyDark">หน้าแรก</li>
         </ol>
         <div id="portalMetaBadges" class="flex items-center gap-2">
-          <span id="totalActiveBadge" class="glass-panel px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-sky-800">
-            <i class="fa-solid fa-grid-2 mr-1 text-sky-600"></i> 0 ระบบ
+          <span id="totalActiveBadge" class="glass-panel px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-galaxy border border-aqua/60">
+            <i class="fa-solid fa-layer-group mr-1 text-aquaDeep"></i> 0 ระบบ
           </span>
         </div>
       </nav>
 
       <!-- USER PORTAL VIEW -->
       <main id="userView" class="space-y-8">
-        <!-- Hero Glass Banner (Inspired by Uploaded Images) -->
+        <!-- Cosmic Hero Glass Banner ("Aqueous Shooting Star in the Cosmos") -->
         <section class="hero-glass-banner rounded-3xl p-6 sm:p-8 text-white">
+          <span class="shooting-star" aria-hidden="true"></span>
+          <span class="shooting-star shooting-star-2" aria-hidden="true"></span>
+
           <div class="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-6 items-center">
             <div class="xl:col-span-7 space-y-4">
-              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-xs sm:text-sm font-medium">
-                <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-aqua/60 text-xs sm:text-sm font-medium text-white">
+                <span class="w-2.5 h-2.5 rounded-full bg-aqua shadow-[0_0_10px_#85CED1] animate-pulse"></span>
                 ศูนย์รวมระบบงานดิจิทัล โรงเรียนบ้านปูลาเจ๊ะมูดอ
               </div>
-              <h2 class="text-2xl sm:text-3xl font-bold leading-snug tracking-tight">
+              <h2 class="text-2xl sm:text-3xl font-bold leading-snug tracking-tight drop-shadow-xs">
                 เข้าถึงทุกระบบงานของโรงเรียน<br class="hidden sm:inline">ได้สะดวก รวดเร็ว ในที่เดียว
               </h2>
 
@@ -259,27 +269,27 @@
                   id="searchInput"
                   placeholder="ค้นหาระบบงาน, คำอธิบาย หรือกลุ่มงาน... (กด / )"
                   aria-label="ค้นหาระบบงาน"
-                  class="w-full pl-12 pr-11 py-3.5 rounded-2xl bg-white/95 text-slate-800 placeholder-slate-400 shadow-lg focus:outline-none focus:ring-4 focus:ring-white/40 text-base"
+                  class="w-full pl-12 pr-11 py-3.5 rounded-2xl bg-white/95 text-galaxyDark placeholder-troposphere shadow-lg focus:outline-none focus:ring-4 focus:ring-aqua/55 text-base"
                 >
-                <i class="fa-solid fa-magnifying-glass absolute left-4 top-5 text-sky-600 text-lg"></i>
-                <button type="button" id="btnClearSearch" aria-label="ล้างคำค้นหา" class="hidden absolute right-3 top-3.5 text-slate-400 hover:text-slate-600 p-1.5">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-5 text-aquaDeep text-lg"></i>
+                <button type="button" id="btnClearSearch" aria-label="ล้างคำค้นหา" class="hidden absolute right-3 top-3.5 text-troposphere hover:text-vpink p-1.5">
                   <i class="fa-solid fa-circle-xmark text-lg"></i>
                 </button>
               </div>
             </div>
 
-            <!-- Floating Glass Quick Tiles (สไตล์ 6 ปุ่มกระจกใสในภาพต้นแบบ) -->
+            <!-- Floating Glass Quick Tiles -->
             <div class="xl:col-span-5 grid grid-cols-3 gap-3" id="heroQuickTiles">
               <button type="button" data-hero-filter="ALL" class="hero-tile rounded-2xl p-3.5 flex flex-col items-center justify-center gap-1.5 text-center">
-                <i class="fa-solid fa-border-all text-xl"></i>
+                <i class="fa-solid fa-border-all text-aqua text-xl"></i>
                 <span class="text-xs sm:text-sm font-semibold">ทั้งหมด</span>
               </button>
               <button type="button" data-hero-filter="FAVORITES" class="hero-tile rounded-2xl p-3.5 flex flex-col items-center justify-center gap-1.5 text-center">
-                <i class="fa-solid fa-star text-amber-300 text-xl"></i>
+                <i class="fa-solid fa-star text-mauve text-xl"></i>
                 <span class="text-xs sm:text-sm font-semibold">รายการโปรด</span>
               </button>
               <button type="button" data-hero-filter="POPULAR" class="hero-tile rounded-2xl p-3.5 flex flex-col items-center justify-center gap-1.5 text-center">
-                <i class="fa-solid fa-fire text-amber-200 text-xl"></i>
+                <i class="fa-solid fa-fire text-aqua text-xl"></i>
                 <span class="text-xs sm:text-sm font-semibold">ยอดนิยม</span>
               </button>
             </div>
@@ -289,17 +299,17 @@
         <!-- Featured / Popular Carousel -->
         <section id="featuredCarouselSection" class="hidden space-y-3 fade-in">
           <div class="flex items-center justify-between">
-            <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-400 text-white flex items-center justify-center shadow-xs">
-                <i class="fa-solid fa-sparkles"></i>
+            <h2 class="text-lg sm:text-xl font-bold text-galaxyDark flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-galaxy via-striking to-aqua text-white flex items-center justify-center shadow-xs">
+                <i class="fa-solid fa-meteor"></i>
               </span>
               ระบบยอดนิยมและแนะนำ
             </h2>
             <div class="flex items-center gap-2">
-              <button type="button" id="btnCarouselPrev" aria-label="เลื่อนซ้าย" class="w-9 h-9 rounded-full glass-panel hover:bg-white text-slate-700 flex items-center justify-center transition">
+              <button type="button" id="btnCarouselPrev" aria-label="เลื่อนซ้าย" class="w-9 h-9 rounded-full glass-panel hover:bg-aqua/30 text-galaxy flex items-center justify-center transition">
                 <i class="fa-solid fa-chevron-left"></i>
               </button>
-              <button type="button" id="btnCarouselNext" aria-label="เลื่อนขวา" class="w-9 h-9 rounded-full glass-panel hover:bg-white text-slate-700 flex items-center justify-center transition">
+              <button type="button" id="btnCarouselNext" aria-label="เลื่อนขวา" class="w-9 h-9 rounded-full glass-panel hover:bg-aqua/30 text-galaxy flex items-center justify-center transition">
                 <i class="fa-solid fa-chevron-right"></i>
               </button>
             </div>
@@ -310,7 +320,7 @@
         <!-- Category Filter Pills -->
         <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
 
-        <!-- Skeleton Loader (แสดงตอนกดรีเฟรชข้อมูล) -->
+        <!-- Skeleton Loader -->
         <div id="skeletonLoader" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="glass-panel rounded-3xl p-6 h-48 skeleton-box"></div>
           <div class="glass-panel rounded-3xl p-6 h-48 skeleton-box"></div>
@@ -321,12 +331,12 @@
         <!-- Favorites Section -->
         <section id="favoritesSection" class="hidden space-y-4 fade-in">
           <div class="flex items-center justify-between">
-            <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-600 flex items-center justify-center">
+            <h2 class="text-lg sm:text-xl font-bold text-galaxyDark flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-mauve/25 text-striking flex items-center justify-center">
                 <i class="fa-solid fa-star"></i>
               </span>
               รายการโปรดของฉัน
-              <span id="favoritesCount" class="text-xs sm:text-sm bg-amber-100 text-amber-800 px-3 py-0.5 rounded-full font-semibold">0</span>
+              <span id="favoritesCount" class="text-xs sm:text-sm bg-mauve/25 text-striking px-3 py-0.5 rounded-full font-semibold">0</span>
             </h2>
           </div>
           <div id="favoritesGrid" class="bento-grid"></div>
@@ -339,51 +349,51 @@
       <!-- ADMIN PANEL VIEW -->
       <section id="adminPanel" class="hidden space-y-6 fade-in">
         <!-- Default Password Alert -->
-        <div id="defaultPassWarning" class="hidden glass-panel border-l-4 border-l-amber-500 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div id="defaultPassWarning" class="hidden glass-panel border-l-4 border-l-vpink rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-start gap-3">
-            <i class="fa-solid fa-shield-halved text-amber-600 text-xl mt-0.5"></i>
+            <i class="fa-solid fa-shield-halved text-vpink text-xl mt-0.5"></i>
             <div>
-              <p class="font-bold text-amber-950 text-base">แจ้งเตือนความปลอดภัย: คุณยังใช้รหัสผ่านเริ่มต้นอยู่</p>
-              <p class="text-sm text-amber-800">แนะนำให้เปลี่ยนรหัสผ่านผู้ดูแลระบบทันทีเพื่อความปลอดภัยของข้อมูลโรงเรียน</p>
+              <p class="font-bold text-galaxyDark text-base">แจ้งเตือนความปลอดภัย: คุณยังใช้รหัสผ่านเริ่มต้นอยู่</p>
+              <p class="text-sm text-moonscape">แนะนำให้เปลี่ยนรหัสผ่านผู้ดูแลระบบทันทีเพื่อความปลอดภัยของข้อมูลโรงเรียน</p>
             </div>
           </div>
-          <button type="button" id="btnGoChangePass" class="bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shrink-0 transition">
+          <button type="button" id="btnGoChangePass" class="bg-vpink hover:opacity-90 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shrink-0 transition">
             เปลี่ยนรหัสผ่านเลย
           </button>
         </div>
 
         <!-- KPI Summary Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="glass-panel rounded-2xl p-5">
-            <p class="text-sm text-slate-500 font-medium">ระบบงานทั้งหมด</p>
-            <p id="statTotalApps" class="text-3xl font-bold text-slate-900 mt-1">0</p>
+          <div class="glass-panel rounded-2xl p-5 border-t-4 border-t-aqua">
+            <p class="text-sm text-troposphere font-medium">ระบบงานทั้งหมด</p>
+            <p id="statTotalApps" class="text-3xl font-bold text-galaxyDark mt-1">0</p>
           </div>
-          <div class="glass-panel rounded-2xl p-5">
-            <p class="text-sm text-slate-500 font-medium">เปิด / ปิดใช้งาน</p>
-            <p id="statActiveInactive" class="text-3xl font-bold text-emerald-600 mt-1">0 / 0</p>
+          <div class="glass-panel rounded-2xl p-5 border-t-4 border-t-aquaDeep">
+            <p class="text-sm text-troposphere font-medium">เปิด / ปิดใช้งาน</p>
+            <p id="statActiveInactive" class="text-3xl font-bold text-aquaDeep mt-1">0 / 0</p>
           </div>
-          <div class="glass-panel rounded-2xl p-5">
-            <p class="text-sm text-slate-500 font-medium">ยอดคลิกรวม</p>
-            <p id="statTotalClicks" class="text-3xl font-bold text-sky-600 mt-1">0</p>
+          <div class="glass-panel rounded-2xl p-5 border-t-4 border-t-striking">
+            <p class="text-sm text-troposphere font-medium">ยอดคลิกรวม</p>
+            <p id="statTotalClicks" class="text-3xl font-bold text-striking mt-1">0</p>
           </div>
-          <div class="glass-panel rounded-2xl p-5">
-            <p class="text-sm text-slate-500 font-medium">ยอดนิยมอันดับ 1</p>
-            <p id="statTopApp" class="text-base font-bold text-slate-800 mt-2 truncate">-</p>
+          <div class="glass-panel rounded-2xl p-5 border-t-4 border-t-vpink">
+            <p class="text-sm text-troposphere font-medium">ยอดนิยมอันดับ 1</p>
+            <p id="statTopApp" class="text-base font-bold text-galaxyDark mt-2 truncate">-</p>
           </div>
         </div>
 
         <!-- Admin Tabs -->
         <div class="glass-panel rounded-2xl p-2 flex flex-wrap gap-2">
-          <button type="button" data-admin-tab="apps" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold transition flex items-center gap-2 bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-xs">
+          <button type="button" data-admin-tab="apps" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold transition flex items-center gap-2 pill-aqua-active">
             <i class="fa-solid fa-layer-group"></i> จัดการระบบงาน
           </button>
-          <button type="button" data-admin-tab="categories" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold transition flex items-center gap-2 text-slate-700 hover:bg-white/70">
+          <button type="button" data-admin-tab="categories" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold transition flex items-center gap-2 text-galaxy hover:bg-white/75">
             <i class="fa-solid fa-folder-tree"></i> จัดการกลุ่มงาน
           </button>
-          <button type="button" data-admin-tab="settings" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold transition flex items-center gap-2 text-slate-700 hover:bg-white/70">
+          <button type="button" data-admin-tab="settings" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold transition flex items-center gap-2 text-galaxy hover:bg-white/75">
             <i class="fa-solid fa-bullhorn"></i> ประกาศและความปลอดภัย
           </button>
-          <button type="button" data-admin-tab="logs" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold transition flex items-center gap-2 text-slate-700 hover:bg-white/70">
+          <button type="button" data-admin-tab="logs" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold transition flex items-center gap-2 text-galaxy hover:bg-white/75">
             <i class="fa-solid fa-clock-rotate-left"></i> ประวัติการใช้งาน
           </button>
         </div>
@@ -392,12 +402,12 @@
         <div id="adminTabApps" class="space-y-4">
           <div class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
             <div class="flex items-center gap-3 flex-1">
-              <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+              <div class="w-10 h-10 rounded-xl bg-aqua/30 text-aquaDeep flex items-center justify-center shrink-0">
                 <i class="fa-solid fa-magnifying-glass"></i>
               </div>
-              <input type="search" id="adminSearchInput" placeholder="ค้นหาในตารางระบบงาน..." class="w-full max-w-sm px-3.5 py-2 text-sm sm:text-base border border-slate-200 bg-white/85 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400">
+              <input type="search" id="adminSearchInput" placeholder="ค้นหาในตารางระบบงาน..." class="w-full max-w-sm px-3.5 py-2 text-sm sm:text-base border border-cosmic/60 bg-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-aqua">
             </div>
-            <button type="button" id="btnAddApp" class="bg-gradient-to-r from-blue-600 to-emerald-500 hover:opacity-95 text-white px-5 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm sm:text-base font-semibold">
+            <button type="button" id="btnAddApp" class="btn-aqua-primary px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm sm:text-base font-semibold">
               <i class="fa-solid fa-plus"></i> เพิ่มรายการ
             </button>
           </div>
@@ -405,7 +415,7 @@
           <div class="glass-panel-strong rounded-2xl overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-sm sm:text-base">
-                <thead class="bg-sky-50/80 text-slate-700 text-xs sm:text-sm uppercase font-bold">
+                <thead class="bg-aqua/20 text-galaxyDark text-xs sm:text-sm uppercase font-bold">
                   <tr>
                     <th class="px-4 py-3.5 w-16 text-center">Icon</th>
                     <th class="px-4 py-3.5">ชื่อระบบ / คำอธิบาย</th>
@@ -415,17 +425,17 @@
                     <th class="px-4 py-3.5 w-36 text-center">จัดการ</th>
                   </tr>
                 </thead>
-                <tbody id="adminTableBody" class="divide-y divide-slate-200/60"></tbody>
+                <tbody id="adminTableBody" class="divide-y divide-cosmic/30"></tbody>
               </table>
             </div>
             <!-- Pagination -->
-            <div id="adminAppsPagination" class="px-4 py-3 bg-white/60 border-t border-slate-200/60 flex items-center justify-between flex-wrap gap-2 text-sm"></div>
+            <div id="adminAppsPagination" class="px-4 py-3 bg-white/60 border-t border-cosmic/30 flex items-center justify-between flex-wrap gap-2 text-sm"></div>
           </div>
 
           <!-- Top 5 Progress Bar Analytics -->
           <div class="glass-panel rounded-2xl p-5">
-            <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-              <i class="fa-solid fa-chart-simple text-sky-600"></i> Top 5 ระบบที่มีผู้ใช้งานมากที่สุด
+            <h3 class="text-base font-bold text-galaxyDark mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-chart-simple text-aquaDeep"></i> Top 5 ระบบที่มีผู้ใช้งานมากที่สุด
             </h3>
             <div id="topAppsList" class="space-y-3"></div>
           </div>
@@ -435,17 +445,17 @@
         <div id="adminTabCategories" class="hidden space-y-4">
           <div class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
             <div>
-              <h2 class="text-lg font-bold text-slate-900">จัดการกลุ่มงาน (Categories)</h2>
-              <p class="text-sm text-slate-600">เพิ่ม แก้ไข หรือจัดลำดับการแสดงผลของกลุ่มงานได้โดยไม่ต้องแก้โค้ด</p>
+              <h2 class="text-lg font-bold text-galaxyDark">จัดการกลุ่มงาน (Categories)</h2>
+              <p class="text-sm text-troposphere">เพิ่ม แก้ไข หรือจัดลำดับการแสดงผลของกลุ่มงานได้โดยไม่ต้องแก้โค้ด</p>
             </div>
-            <button type="button" id="btnAddCategory" class="bg-gradient-to-r from-blue-600 to-emerald-500 hover:opacity-95 text-white px-5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2 text-sm sm:text-base font-semibold">
+            <button type="button" id="btnAddCategory" class="btn-aqua-primary px-5 py-2.5 rounded-xl flex items-center gap-2 text-sm sm:text-base font-semibold">
               <i class="fa-solid fa-plus"></i> เพิ่มกลุ่มงาน
             </button>
           </div>
           <div class="glass-panel-strong rounded-2xl overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-sm sm:text-base">
-                <thead class="bg-sky-50/80 text-slate-700 text-xs sm:text-sm uppercase font-bold">
+                <thead class="bg-aqua/20 text-galaxyDark text-xs sm:text-sm uppercase font-bold">
                   <tr>
                     <th class="px-4 py-3.5 w-20 text-center">ลำดับ</th>
                     <th class="px-4 py-3.5 w-16 text-center">ไอคอน</th>
@@ -454,7 +464,7 @@
                     <th class="px-4 py-3.5 w-28 text-center">จัดการ</th>
                   </tr>
                 </thead>
-                <tbody id="categoryTableBody" class="divide-y divide-slate-200/60"></tbody>
+                <tbody id="categoryTableBody" class="divide-y divide-cosmic/30"></tbody>
               </table>
             </div>
           </div>
@@ -463,57 +473,57 @@
         <!-- Admin Tab 3: Announcement & Security -->
         <div id="adminTabSettings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="glass-panel-strong rounded-2xl p-6">
-            <h2 class="text-lg font-bold text-slate-900 mb-1 flex items-center gap-2">
-              <i class="fa-solid fa-bullhorn text-sky-600"></i> แถบประกาศหน้าเว็บ
+            <h2 class="text-lg font-bold text-galaxyDark mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-bullhorn text-aquaDeep"></i> แถบประกาศหน้าเว็บ
             </h2>
-            <p class="text-sm text-slate-500 mb-5">แสดงข้อความแจ้งเตือนด้านบนสุดของหน้า PULA Portal</p>
+            <p class="text-sm text-troposphere mb-5">แสดงข้อความแจ้งเตือนด้านบนสุดของหน้า PULA Portal</p>
             <form id="settingsForm" class="space-y-4">
               <label class="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" id="settingAnnouncementEnabled" class="w-5 h-5 accent-sky-600 rounded">
-                <span class="text-base font-semibold text-slate-800">เปิดแสดงแถบประกาศ</span>
+                <input type="checkbox" id="settingAnnouncementEnabled" class="w-5 h-5 accent-aquaDeep rounded">
+                <span class="text-base font-semibold text-galaxyDark">เปิดแสดงแถบประกาศ</span>
               </label>
               <div>
-                <label for="settingAnnouncementType" class="block text-sm font-semibold text-slate-700 mb-1.5">ประเภทแถบสี</label>
-                <select id="settingAnnouncementType" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none bg-white text-base">
-                  <option value="info">ข่าวสารทั่วไป (สีฟ้า)</option>
-                  <option value="success">ประกาศความสำเร็จ (สีเขียว)</option>
-                  <option value="warning">แจ้งเตือนสำคัญ (สีเหลือง/ส้ม)</option>
-                  <option value="danger">ประกาศเร่งด่วน/ปิดปรับปรุง (สีแดง)</option>
+                <label for="settingAnnouncementType" class="block text-sm font-semibold text-galaxy mb-1.5">ประเภทแถบสี</label>
+                <select id="settingAnnouncementType" class="w-full px-3.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none bg-white text-base">
+                  <option value="info">ข่าวสารทั่วไป (Aqua Splash)</option>
+                  <option value="success">ประกาศความสำเร็จ (Cosmic Teal)</option>
+                  <option value="warning">แจ้งเตือนสำคัญ (Striking Purple)</option>
+                  <option value="danger">ประกาศเร่งด่วน/ปิดปรับปรุง (Virtual Pink)</option>
                 </select>
               </div>
               <div>
-                <label for="settingAnnouncementText" class="block text-sm font-semibold text-slate-700 mb-1.5">ข้อความประกาศ</label>
-                <textarea id="settingAnnouncementText" rows="3" maxlength="300" placeholder="เช่น แจ้งกำหนดส่งแผนการสอนภายในวันศุกร์นี้..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none text-base"></textarea>
+                <label for="settingAnnouncementText" class="block text-sm font-semibold text-galaxy mb-1.5">ข้อความประกาศ</label>
+                <textarea id="settingAnnouncementText" rows="3" maxlength="300" placeholder="เช่น แจ้งกำหนดส่งแผนการสอนภายในวันศุกร์นี้..." class="w-full px-3.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none text-base"></textarea>
               </div>
-              <button type="submit" class="bg-gradient-to-r from-blue-600 to-emerald-500 hover:opacity-95 text-white px-5 py-2.5 rounded-xl text-base font-semibold shadow-sm transition">
+              <button type="submit" class="btn-aqua-primary px-5 py-2.5 rounded-xl text-base font-semibold">
                 บันทึกการตั้งค่าประกาศ
               </button>
             </form>
           </div>
 
           <div class="glass-panel-strong rounded-2xl p-6">
-            <h2 class="text-lg font-bold text-slate-900 mb-1 flex items-center gap-2">
-              <i class="fa-solid fa-key text-sky-600"></i> เปลี่ยนรหัสผ่านผู้ดูแลระบบ
+            <h2 class="text-lg font-bold text-galaxyDark mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-key text-striking"></i> เปลี่ยนรหัสผ่านผู้ดูแลระบบ
             </h2>
-            <p class="text-sm text-slate-500 mb-5">เข้ารหัสแบบ SHA-256 + Salt และเก็บใน Script Properties ฝั่งเซิร์ฟเวอร์</p>
+            <p class="text-sm text-troposphere mb-5">เข้ารหัสแบบ SHA-256 + Salt และเก็บใน Script Properties ฝั่งเซิร์ฟเวอร์</p>
             <form id="passwordForm" class="space-y-4">
               <div>
-                <label for="inputNewUsername" class="block text-sm font-semibold text-slate-700 mb-1.5">ชื่อผู้ใช้ Admin</label>
-                <input type="text" id="inputNewUsername" required minlength="3" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none text-base">
+                <label for="inputNewUsername" class="block text-sm font-semibold text-galaxy mb-1.5">ชื่อผู้ใช้ Admin</label>
+                <input type="text" id="inputNewUsername" required minlength="3" class="w-full px-3.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none text-base">
               </div>
               <div>
-                <label for="inputCurrentPassword" class="block text-sm font-semibold text-slate-700 mb-1.5">รหัสผ่านปัจจุบัน</label>
-                <input type="password" id="inputCurrentPassword" required autocomplete="current-password" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none text-base">
+                <label for="inputCurrentPassword" class="block text-sm font-semibold text-galaxy mb-1.5">รหัสผ่านปัจจุบัน</label>
+                <input type="password" id="inputCurrentPassword" required autocomplete="current-password" class="w-full px-3.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none text-base">
               </div>
               <div>
-                <label for="inputNewPassword" class="block text-sm font-semibold text-slate-700 mb-1.5">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
-                <input type="password" id="inputNewPassword" required minlength="6" autocomplete="new-password" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none text-base">
+                <label for="inputNewPassword" class="block text-sm font-semibold text-galaxy mb-1.5">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
+                <input type="password" id="inputNewPassword" required minlength="6" autocomplete="new-password" class="w-full px-3.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none text-base">
               </div>
               <div>
-                <label for="inputConfirmPassword" class="block text-sm font-semibold text-slate-700 mb-1.5">ยืนยันรหัสผ่านใหม่</label>
-                <input type="password" id="inputConfirmPassword" required minlength="6" autocomplete="new-password" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none text-base">
+                <label for="inputConfirmPassword" class="block text-sm font-semibold text-galaxy mb-1.5">ยืนยันรหัสผ่านใหม่</label>
+                <input type="password" id="inputConfirmPassword" required minlength="6" autocomplete="new-password" class="w-full px-3.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none text-base">
               </div>
-              <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl text-base font-semibold shadow-sm transition">
+              <button type="submit" class="bg-galaxy hover:bg-galaxyDark text-white px-5 py-2.5 rounded-xl text-base font-semibold shadow-sm transition">
                 อัปเดตรหัสผ่าน
               </button>
             </form>
@@ -524,14 +534,14 @@
         <div id="adminTabLogs" class="hidden space-y-4">
           <div class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
             <div>
-              <h2 class="text-lg font-bold text-slate-900">ประวัติการใช้งาน Admin</h2>
-              <p class="text-sm text-slate-600">กรองตามวันที่หรือดู 50 รายการล่าสุด</p>
+              <h2 class="text-lg font-bold text-galaxyDark">ประวัติการใช้งาน Admin</h2>
+              <p class="text-sm text-troposphere">กรองตามวันที่หรือดู 50 รายการล่าสุด</p>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
-              <label for="logDateFilter" class="text-sm font-medium text-slate-600">วันที่:</label>
-              <input type="date" id="logDateFilter" class="px-3 py-2 text-sm border border-slate-300 bg-white rounded-xl focus:ring-2 focus:ring-sky-400 outline-none">
-              <button type="button" id="btnClearLogDate" class="text-sm text-slate-600 hover:text-sky-700 px-3 py-2 rounded-xl bg-white/80 border border-slate-200 transition">ทั้งหมด</button>
-              <button type="button" id="btnReloadLogs" class="text-sm text-white bg-sky-600 hover:bg-sky-700 px-3.5 py-2 rounded-xl font-semibold transition">
+              <label for="logDateFilter" class="text-sm font-medium text-galaxy">วันที่:</label>
+              <input type="date" id="logDateFilter" class="px-3 py-2 text-sm border border-cosmic/60 bg-white rounded-xl focus:ring-2 focus:ring-aqua outline-none">
+              <button type="button" id="btnClearLogDate" class="text-sm text-galaxy hover:bg-aqua/20 px-3 py-2 rounded-xl bg-white/80 border border-cosmic/50 transition">ทั้งหมด</button>
+              <button type="button" id="btnReloadLogs" class="btn-aqua-primary text-sm px-3.5 py-2 rounded-xl font-semibold">
                 <i class="fa-solid fa-rotate-right mr-1"></i> โหลดใหม่
               </button>
             </div>
@@ -539,7 +549,7 @@
           <div class="glass-panel-strong rounded-2xl overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-sm">
-                <thead class="bg-sky-50/80 text-slate-700 text-xs sm:text-sm uppercase font-bold">
+                <thead class="bg-aqua/20 text-galaxyDark text-xs sm:text-sm uppercase font-bold">
                   <tr>
                     <th class="px-4 py-3">วัน-เวลา</th>
                     <th class="px-4 py-3">ผู้ดำเนินการ</th>
@@ -548,7 +558,7 @@
                     <th class="px-4 py-3">รายละเอียด</th>
                   </tr>
                 </thead>
-                <tbody id="logsTableBody" class="divide-y divide-slate-200/60"></tbody>
+                <tbody id="logsTableBody" class="divide-y divide-cosmic/30"></tbody>
               </table>
             </div>
           </div>
@@ -560,9 +570,9 @@
   <!-- Native Modal Dialog: Add / Edit App -->
   <dialog id="dataModal" class="pula-dialog" closedby="any" aria-labelledby="modalTitle">
     <div class="glass-panel-strong rounded-3xl p-6">
-      <div class="flex justify-between items-center mb-5 border-b border-slate-200/70 pb-4">
-        <h1 id="modalTitle" class="text-xl font-bold text-slate-900">เพิ่มรายการใหม่</h1>
-        <button type="button" id="btnCloseAppModal" aria-label="ปิดหน้าต่าง" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 flex items-center justify-center transition">
+      <div class="flex justify-between items-center mb-5 border-b border-cosmic/40 pb-4">
+        <h1 id="modalTitle" class="text-xl font-bold text-galaxyDark">เพิ่มรายการใหม่</h1>
+        <button type="button" id="btnCloseAppModal" aria-label="ปิดหน้าต่าง" class="w-9 h-9 rounded-full bg-cosmic/20 hover:bg-vpink/15 text-galaxy hover:text-vpink flex items-center justify-center transition">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -570,75 +580,75 @@
       <form id="appForm" class="space-y-4">
         <input type="hidden" id="inputId">
         <div>
-          <label for="inputCategory" class="block text-sm font-semibold text-slate-700 mb-1">กลุ่มงาน</label>
-          <select id="inputCategory" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none bg-white text-base"></select>
+          <label for="inputCategory" class="block text-sm font-semibold text-galaxy mb-1">กลุ่มงาน</label>
+          <select id="inputCategory" class="w-full px-3.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none bg-white text-base"></select>
         </div>
         <div>
-          <label for="inputTitle" class="block text-sm font-semibold text-slate-700 mb-1">ชื่อระบบ <span class="text-rose-500">*</span></label>
-          <input type="text" id="inputTitle" required autofocus class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none text-base">
+          <label for="inputTitle" class="block text-sm font-semibold text-galaxy mb-1">ชื่อระบบ <span class="text-vpink">*</span></label>
+          <input type="text" id="inputTitle" required autofocus class="w-full px-3.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none text-base">
         </div>
         <div>
-          <label for="inputDescription" class="block text-sm font-semibold text-slate-700 mb-1">คำอธิบายสั้นๆ <span class="text-xs font-normal text-slate-400">(ไม่บังคับ)</span></label>
-          <input type="text" id="inputDescription" maxlength="140" placeholder="เช่น ระบบบันทึกเวลาเรียนและเช็คชื่อนักเรียน" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none text-base">
+          <label for="inputDescription" class="block text-sm font-semibold text-galaxy mb-1">คำอธิบายสั้นๆ <span class="text-xs font-normal text-troposphere">(ไม่บังคับ)</span></label>
+          <input type="text" id="inputDescription" maxlength="140" placeholder="เช่น ระบบบันทึกเวลาเรียนและเช็คชื่อนักเรียน" class="w-full px-3.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none text-base">
         </div>
         <div>
-          <label for="inputUrl" class="block text-sm font-semibold text-slate-700 mb-1">URL ลิงก์ <span class="text-rose-500">*</span></label>
-          <input type="url" id="inputUrl" required placeholder="https://..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none text-base text-sky-700">
+          <label for="inputUrl" class="block text-sm font-semibold text-galaxy mb-1">URL ลิงก์ <span class="text-vpink">*</span></label>
+          <input type="url" id="inputUrl" required placeholder="https://..." class="w-full px-3.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none text-base text-aquaDeep">
         </div>
 
-        <div class="bg-sky-50/70 p-3.5 rounded-2xl border border-sky-100 space-y-2.5">
+        <div class="bg-aqua/15 p-3.5 rounded-2xl border border-aqua/50 space-y-2.5">
           <div class="flex items-center justify-between">
-            <label for="inputIcon" class="block text-sm font-semibold text-slate-700">Icon (รูปภาพ / FontAwesome)</label>
-            <button type="button" id="btnAutoFavicon" class="text-xs sm:text-sm text-sky-700 hover:underline font-semibold">
+            <label for="inputIcon" class="block text-sm font-semibold text-galaxy">Icon (รูปภาพ / FontAwesome)</label>
+            <button type="button" id="btnAutoFavicon" class="text-xs sm:text-sm text-aquaDeep hover:underline font-semibold">
               <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>ดึงจาก URL อัตโนมัติ
             </button>
           </div>
           <div class="flex items-center gap-3">
-            <div id="iconPreview" class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-xl text-slate-400 overflow-hidden shrink-0">
+            <div id="iconPreview" class="w-12 h-12 rounded-xl bg-white border border-cosmic/40 flex items-center justify-center text-xl text-troposphere overflow-hidden shrink-0">
               <i class="fa-solid fa-link"></i>
             </div>
-            <input type="text" id="inputIcon" placeholder="เว้นว่างเพื่อใช้ Favicon อัตโนมัติ หรือ fa-solid fa-..." class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none bg-white">
+            <input type="text" id="inputIcon" placeholder="เว้นว่างเพื่อใช้ Favicon อัตโนมัติ หรือ fa-solid fa-..." class="flex-1 px-3 py-2 text-sm border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none bg-white">
           </div>
           <div id="quickIconPicker" class="flex flex-wrap gap-1.5 pt-1">
-            <button type="button" data-pick-icon="fa-solid fa-graduation-cap" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-sky-500 text-slate-600 hover:text-sky-600 flex items-center justify-center transition" title="วิชาการ"><i class="fa-solid fa-graduation-cap"></i></button>
-            <button type="button" data-pick-icon="fa-solid fa-book-open" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-sky-500 text-slate-600 hover:text-sky-600 flex items-center justify-center transition" title="หนังสือ"><i class="fa-solid fa-book-open"></i></button>
-            <button type="button" data-pick-icon="fa-solid fa-coins" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-sky-500 text-slate-600 hover:text-sky-600 flex items-center justify-center transition" title="งบประมาณ"><i class="fa-solid fa-coins"></i></button>
-            <button type="button" data-pick-icon="fa-solid fa-users" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-sky-500 text-slate-600 hover:text-sky-600 flex items-center justify-center transition" title="บุคคล"><i class="fa-solid fa-users"></i></button>
-            <button type="button" data-pick-icon="fa-solid fa-file-lines" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-sky-500 text-slate-600 hover:text-sky-600 flex items-center justify-center transition" title="เอกสาร"><i class="fa-solid fa-file-lines"></i></button>
-            <button type="button" data-pick-icon="fa-solid fa-calendar-check" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-sky-500 text-slate-600 hover:text-sky-600 flex items-center justify-center transition" title="ปฏิทิน"><i class="fa-solid fa-calendar-check"></i></button>
-            <button type="button" data-pick-icon="fa-solid fa-chart-pie" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-sky-500 text-slate-600 hover:text-sky-600 flex items-center justify-center transition" title="สถิติ"><i class="fa-solid fa-chart-pie"></i></button>
-            <button type="button" data-pick-icon="fa-solid fa-robot" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-sky-500 text-slate-600 hover:text-sky-600 flex items-center justify-center transition" title="AI"><i class="fa-solid fa-robot"></i></button>
-            <button type="button" data-pick-icon="fa-solid fa-bullhorn" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-sky-500 text-slate-600 hover:text-sky-600 flex items-center justify-center transition" title="ประชาสัมพันธ์"><i class="fa-solid fa-bullhorn"></i></button>
-            <button type="button" data-pick-icon="fa-solid fa-building" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:border-sky-500 text-slate-600 hover:text-sky-600 flex items-center justify-center transition" title="ทั่วไป"><i class="fa-solid fa-building"></i></button>
+            <button type="button" data-pick-icon="fa-solid fa-graduation-cap" class="w-9 h-9 rounded-xl bg-white border border-cosmic/50 hover:border-aquaDeep text-galaxy hover:text-aquaDeep flex items-center justify-center transition" title="วิชาการ"><i class="fa-solid fa-graduation-cap"></i></button>
+            <button type="button" data-pick-icon="fa-solid fa-book-open" class="w-9 h-9 rounded-xl bg-white border border-cosmic/50 hover:border-aquaDeep text-galaxy hover:text-aquaDeep flex items-center justify-center transition" title="หนังสือ"><i class="fa-solid fa-book-open"></i></button>
+            <button type="button" data-pick-icon="fa-solid fa-coins" class="w-9 h-9 rounded-xl bg-white border border-cosmic/50 hover:border-aquaDeep text-galaxy hover:text-aquaDeep flex items-center justify-center transition" title="งบประมาณ"><i class="fa-solid fa-coins"></i></button>
+            <button type="button" data-pick-icon="fa-solid fa-users" class="w-9 h-9 rounded-xl bg-white border border-cosmic/50 hover:border-aquaDeep text-galaxy hover:text-aquaDeep flex items-center justify-center transition" title="บุคคล"><i class="fa-solid fa-users"></i></button>
+            <button type="button" data-pick-icon="fa-solid fa-file-lines" class="w-9 h-9 rounded-xl bg-white border border-cosmic/50 hover:border-aquaDeep text-galaxy hover:text-aquaDeep flex items-center justify-center transition" title="เอกสาร"><i class="fa-solid fa-file-lines"></i></button>
+            <button type="button" data-pick-icon="fa-solid fa-calendar-check" class="w-9 h-9 rounded-xl bg-white border border-cosmic/50 hover:border-aquaDeep text-galaxy hover:text-aquaDeep flex items-center justify-center transition" title="ปฏิทิน"><i class="fa-solid fa-calendar-check"></i></button>
+            <button type="button" data-pick-icon="fa-solid fa-chart-pie" class="w-9 h-9 rounded-xl bg-white border border-cosmic/50 hover:border-aquaDeep text-galaxy hover:text-aquaDeep flex items-center justify-center transition" title="สถิติ"><i class="fa-solid fa-chart-pie"></i></button>
+            <button type="button" data-pick-icon="fa-solid fa-robot" class="w-9 h-9 rounded-xl bg-white border border-cosmic/50 hover:border-aquaDeep text-galaxy hover:text-aquaDeep flex items-center justify-center transition" title="AI"><i class="fa-solid fa-robot"></i></button>
+            <button type="button" data-pick-icon="fa-solid fa-bullhorn" class="w-9 h-9 rounded-xl bg-white border border-cosmic/50 hover:border-aquaDeep text-galaxy hover:text-aquaDeep flex items-center justify-center transition" title="ประชาสัมพันธ์"><i class="fa-solid fa-bullhorn"></i></button>
+            <button type="button" data-pick-icon="fa-solid fa-building" class="w-9 h-9 rounded-xl bg-white border border-cosmic/50 hover:border-aquaDeep text-galaxy hover:text-aquaDeep flex items-center justify-center transition" title="ทั่วไป"><i class="fa-solid fa-building"></i></button>
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label for="inputColor" class="block text-sm font-semibold text-slate-700 mb-1">สีพื้นหลัง</label>
-            <select id="inputColor" class="w-full px-2.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none bg-white text-sm">
+            <label for="inputColor" class="block text-sm font-semibold text-galaxy mb-1">สีพื้นหลัง</label>
+            <select id="inputColor" class="w-full px-2.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none bg-white text-sm">
               <option value="bg-white">สีขาว (รูปภาพ)</option>
-              <option value="bg-emerald-600">เขียว</option>
-              <option value="bg-teal-600">เขียวมรกต</option>
-              <option value="bg-blue-600">น้ำเงิน</option>
-              <option value="bg-indigo-600">ม่วง</option>
-              <option value="bg-rose-600">แดง</option>
+              <option value="bg-teal-600">Aqua Splash</option>
+              <option value="bg-blue-600">Galaxy Blue</option>
+              <option value="bg-indigo-600">Striking Purple</option>
+              <option value="bg-rose-600">Virtual Pink</option>
+              <option value="bg-emerald-600">เขียวมรกต</option>
               <option value="bg-amber-500">ส้ม</option>
-              <option value="bg-pink-500">ชมพู</option>
-              <option value="bg-slate-700">เทาเข้ม</option>
+              <option value="bg-pink-500">Moonlite Mauve</option>
+              <option value="bg-slate-700">Moonscape</option>
             </select>
           </div>
           <div>
-            <label for="inputFeatured" class="block text-sm font-semibold text-slate-700 mb-1">ขนาดการ์ด</label>
-            <select id="inputFeatured" class="w-full px-2.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none bg-white text-sm">
+            <label for="inputFeatured" class="block text-sm font-semibold text-galaxy mb-1">ขนาดการ์ด</label>
+            <select id="inputFeatured" class="w-full px-2.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none bg-white text-sm">
               <option value="auto">อัตโนมัติ</option>
               <option value="large">ใหญ่พิเศษ</option>
               <option value="normal">ปกติ</option>
             </select>
           </div>
           <div>
-            <label for="inputStatus" class="block text-sm font-semibold text-slate-700 mb-1">สถานะ</label>
-            <select id="inputStatus" class="w-full px-2.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none bg-white text-sm">
+            <label for="inputStatus" class="block text-sm font-semibold text-galaxy mb-1">สถานะ</label>
+            <select id="inputStatus" class="w-full px-2.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none bg-white text-sm">
               <option value="Active">ใช้งาน</option>
               <option value="Inactive">ปิดใช้งาน</option>
             </select>
@@ -646,8 +656,8 @@
         </div>
 
         <div class="pt-3 flex gap-3">
-          <button type="button" id="btnCancelAppModal" class="flex-1 px-4 py-2.5 bg-slate-100 text-slate-700 rounded-xl hover:bg-slate-200 font-semibold text-base transition">ยกเลิก</button>
-          <button type="submit" class="flex-1 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-emerald-500 text-white rounded-xl hover:opacity-95 shadow-sm font-semibold text-base transition">บันทึก</button>
+          <button type="button" id="btnCancelAppModal" class="flex-1 px-4 py-2.5 bg-cosmic/20 text-galaxyDark rounded-xl hover:bg-cosmic/35 font-semibold text-base transition">ยกเลิก</button>
+          <button type="submit" class="flex-1 btn-aqua-primary px-4 py-2.5 rounded-xl font-semibold text-base">บันทึก</button>
         </div>
       </form>
     </div>
@@ -656,31 +666,31 @@
   <!-- Native Modal Dialog: Add / Edit Category -->
   <dialog id="categoryModal" class="pula-dialog" closedby="any" aria-labelledby="categoryModalTitle">
     <div class="glass-panel-strong rounded-3xl p-6">
-      <div class="flex justify-between items-center mb-5 border-b border-slate-200/70 pb-4">
-        <h1 id="categoryModalTitle" class="text-xl font-bold text-slate-900">เพิ่มกลุ่มงาน</h1>
-        <button type="button" id="btnCloseCategoryModal" aria-label="ปิดหน้าต่าง" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 flex items-center justify-center transition">
+      <div class="flex justify-between items-center mb-5 border-b border-cosmic/40 pb-4">
+        <h1 id="categoryModalTitle" class="text-xl font-bold text-galaxyDark">เพิ่มกลุ่มงาน</h1>
+        <button type="button" id="btnCloseCategoryModal" aria-label="ปิดหน้าต่าง" class="w-9 h-9 rounded-full bg-cosmic/20 hover:bg-vpink/15 text-galaxy hover:text-vpink flex items-center justify-center transition">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <form id="categoryForm" class="space-y-4">
         <input type="hidden" id="catInputId">
         <div>
-          <label for="catInputName" class="block text-sm font-semibold text-slate-700 mb-1">ชื่อกลุ่มงาน <span class="text-rose-500">*</span></label>
-          <input type="text" id="catInputName" required autofocus class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none text-base">
+          <label for="catInputName" class="block text-sm font-semibold text-galaxy mb-1">ชื่อกลุ่มงาน <span class="text-vpink">*</span></label>
+          <input type="text" id="catInputName" required autofocus class="w-full px-3.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none text-base">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="catInputIcon" class="block text-sm font-semibold text-slate-700 mb-1">FontAwesome Icon</label>
-            <input type="text" id="catInputIcon" placeholder="fa-solid fa-folder" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none text-base">
+            <label for="catInputIcon" class="block text-sm font-semibold text-galaxy mb-1">FontAwesome Icon</label>
+            <input type="text" id="catInputIcon" placeholder="fa-solid fa-folder" class="w-full px-3.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none text-base">
           </div>
           <div>
-            <label for="catInputOrder" class="block text-sm font-semibold text-slate-700 mb-1">ลำดับการแสดงผล</label>
-            <input type="number" id="catInputOrder" min="1" value="1" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none text-base">
+            <label for="catInputOrder" class="block text-sm font-semibold text-galaxy mb-1">ลำดับการแสดงผล</label>
+            <input type="number" id="catInputOrder" min="1" value="1" class="w-full px-3.5 py-2.5 border border-cosmic/60 rounded-xl focus:ring-2 focus:ring-aqua outline-none text-base">
           </div>
         </div>
         <div class="pt-3 flex gap-3">
-          <button type="button" id="btnCancelCategoryModal" class="flex-1 px-4 py-2.5 bg-slate-100 text-slate-700 rounded-xl hover:bg-slate-200 font-semibold text-base transition">ยกเลิก</button>
-          <button type="submit" class="flex-1 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-emerald-500 text-white rounded-xl hover:opacity-95 shadow-sm font-semibold text-base transition">บันทึก</button>
+          <button type="button" id="btnCancelCategoryModal" class="flex-1 px-4 py-2.5 bg-cosmic/20 text-galaxyDark rounded-xl hover:bg-cosmic/35 font-semibold text-base transition">ยกเลิก</button>
+          <button type="submit" class="flex-1 btn-aqua-primary px-4 py-2.5 rounded-xl font-semibold text-base">บันทึก</button>
         </div>
       </form>
     </div>
@@ -690,23 +700,23 @@
   <dialog id="lightboxModal" class="pula-dialog" closedby="any" aria-labelledby="lightboxTitle">
     <div class="glass-panel-strong rounded-3xl p-6 text-center">
       <div class="flex justify-between items-center mb-4">
-        <h1 id="lightboxTitle" class="text-lg font-bold text-slate-800">ภาพตัวอย่าง</h1>
-        <button type="button" id="btnCloseLightbox" aria-label="ปิดภาพตัวอย่าง" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 flex items-center justify-center transition">
+        <h1 id="lightboxTitle" class="text-lg font-bold text-galaxyDark">ภาพตัวอย่าง</h1>
+        <button type="button" id="btnCloseLightbox" aria-label="ปิดภาพตัวอย่าง" class="w-9 h-9 rounded-full bg-cosmic/20 hover:bg-vpink/15 text-galaxy hover:text-vpink flex items-center justify-center transition">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div class="bg-white/80 rounded-2xl p-6 flex items-center justify-center">
+      <div class="bg-white/85 rounded-2xl p-6 flex items-center justify-center border border-aqua/40">
         <img id="lightboxImg" src="" alt="" class="max-h-72 w-auto object-contain rounded-xl">
       </div>
-      <p id="lightboxCaption" class="text-sm text-slate-600 mt-3"></p>
+      <p id="lightboxCaption" class="text-sm text-troposphere mt-3"></p>
     </div>
   </dialog>
 
   <!-- Glass Footer (ตามรูปแบบที่กำหนด) -->
-  <footer class="relative z-10 glass-panel-strong border-t border-white/90 mt-auto py-7">
+  <footer class="relative z-10 glass-panel-strong border-t border-aqua/50 mt-auto py-7">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-1.5">
-      <p class="font-bold text-base sm:text-lg text-slate-900">PULA Portal © 2026</p>
-      <p class="text-sm sm:text-base text-slate-600">
+      <p class="font-bold text-base sm:text-lg text-galaxyDark">PULA Portal © 2026</p>
+      <p class="text-sm sm:text-base text-moonscape">
         พัฒนาโดย : นายฮัมดีน กะสูเมาะ ผู้อำนวยการโรงเรียนบ้านปูลาเจ๊ะมูดอ สพป.นราธิวาส เขต 2
       </p>
       <div class="pt-1">
@@ -714,9 +724,9 @@
           href="https://www.facebook.com/hamdeen.kasumoh"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50/90 hover:bg-blue-100 text-blue-700 font-semibold text-sm sm:text-base border border-blue-200/70 transition"
+          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-aqua/25 hover:bg-aqua/45 text-galaxyDark font-semibold text-sm sm:text-base border border-aqua/70 transition"
         >
-          <i class="fa-brands fa-facebook text-blue-600 text-lg"></i>
+          <i class="fa-brands fa-facebook text-galaxy text-lg"></i>
           <span>hamdeen.kasumoh</span>
         </a>
       </div>
